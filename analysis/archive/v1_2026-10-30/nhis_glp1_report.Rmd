@@ -1,0 +1,233 @@
+---
+title: "GLP-1 Use and Mental Health, NHIS 2024–2025"
+subtitle: "Weighted descriptive table, survey logistic regression, and sensitivity analyses"
+author: "Jade (student analyst) · PI: Dennis R. Trinidad, PhD, MPH"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: kable
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 8, fig.height = 6)
+# The analysis script does all the work; this report only displays results.
+source("nhis_glp1_analysis.R", local = knitr::knit_global())
+library(knitr)
+
+# Helpers for printing numbers inside sentences (no hand-typed results)
+ms <- results$model_summary
+get_or <- function(design, pop = "pop_dm", mh, model = "adjusted") {
+  r <- ms[ms$design == design & ms$pop == pop & ms$mh == mh & ms$model == model, ]
+  if (nrow(r) == 0) return("not estimated")
+  sprintf("OR %.2f (95%% CI %.2f–%.2f)", r$OR, r$lo, r$hi)
+}
+get_pct <- function(design, pop = "pop_dm", variable = "Overall", level = "All") {
+  t <- results$table1[[paste(design, pop, sep = "|")]]
+  r <- t[t$variable == variable & t$level == level, ]
+  if (nrow(r) == 0) return("not estimated")
+  sprintf("%.1f%% (95%% CI %.1f–%.1f)", r$pct, r$lo, r$hi)
+}
+fmt_p <- function(p) ifelse(is.na(p), "", ifelse(p < 0.001, "<0.001", sprintf("%.3f", p)))
+```
+
+# Question and design
+
+**Question.** Among US adults with diagnosed diabetes, who uses GLP-1 injectable medications, and are depression and anxiety associated with GLP-1 use after accounting for sociodemographic factors and BMI?
+
+**Data.** NHIS 2024 and 2025 Sample Adult public-use files. Cross-sectional, so every result is an association, not an effect.
+
+**How to read the odds ratios.** An OR above 1 means people with the mental health condition had *higher odds* of using a GLP-1, holding the other variables constant. Odds are not the same as probability; with GLP-1 use near 25%, an OR of 1.25 corresponds to a smaller relative change in the percentage itself.
+
+Key decisions are listed as assumptions A1–A10 in the write-up document.
+
+# Data checks
+
+## Sample flow (unweighted n)
+
+```{r}
+kable(results$flow, col.names = c("Year", "Step", "n"))
+```
+
+## Missing data among adults with diabetes (unweighted %)
+
+Models use complete cases. Variables with more than 5% missing are worth discussing.
+
+```{r}
+mt <- reshape(results$missing, idvar = "variable", timevar = "year",
+                                 direction = "wide")
+names(mt) <- sub("pct_missing\\.", "% missing ", names(mt))
+kable(mt, row.names = FALSE)
+```
+
+## Correctness check against NCHS Data Brief 537 (2024)
+
+Our weighted 2024 estimates should match the published NCHS values to within about half a point. If they do not, stop and check the recodes before reading anything else.
+
+```{r}
+kable(results$nchs_check, digits = 1,
+      col.names = c("Group", "NCHS published %", "Our weighted %", "Difference"))
+```
+
+# Who uses GLP-1s? (Weighted descriptive table)
+
+Adults with diagnosed diabetes. Weighted percent using a GLP-1 injectable with 95% Korn–Graubard CI; unweighted n. **†** = unreliable by NCHS presentation standards (do not report the estimate; collapse or footnote).
+
+```{r}
+wide_t1 <- function(pop) {
+  pieces <- lapply(c("2024", "2025", "Pooled"), function(k) {
+    t <- results$table1[[paste(k, pop, sep = "|")]]
+    data.frame(variable = t$variable, level = t$level,
+               n = t$n, est = paste0(t$pct_ci, ifelse(t$flag == "Unreliable", " †", "")),
+               k = k)
+  })
+  # All rows in first-seen order (PHQ/GAD rows exist only in 2025/Pooled)
+  out <- unique(do.call(rbind, lapply(pieces, function(p) p[, c("variable", "level")])))
+  key <- paste(out$variable, out$level)
+  for (p in pieces) {
+    p2 <- p[, c("variable", "level", "n", "est")]
+    names(p2)[3:4] <- paste(c("n", "% (95% CI)"), p$k[1])
+    out <- merge(out, p2, by = c("variable", "level"), all = TRUE, sort = FALSE)
+  }
+  # merge(sort = FALSE) does not keep row order; restore it
+  out[order(match(paste(out$variable, out$level), key)), ]
+}
+kable(wide_t1("pop_dm"), col.names = c("Characteristic", "Group",
+      "n 2024", "% (95% CI) 2024", "n 2025", "% (95% CI) 2025", "n Pooled", "% (95% CI) Pooled"))
+```
+
+```{r fig.height = 8}
+results$fig_desc
+```
+
+**How to read this figure.** Each dot is the weighted percent of a group using GLP-1s; the line is its 95% CI. Gray is 2024, blue is 2025. Hollow dots fail NCHS reliability rules. Overlapping CIs do not prove two groups are equal, and non-overlapping CIs are a conservative sign they differ.
+
+<details><summary>Secondary population: adults with prediabetes or diabetes (the full GLP-1 question universe)</summary>
+
+```{r}
+kable(wide_t1("pop_predm_dm"), col.names = c("Characteristic", "Group",
+      "n 2024", "% (95% CI) 2024", "n 2025", "% (95% CI) 2025", "n Pooled", "% (95% CI) Pooled"))
+```
+
+</details>
+
+# Is mental health associated with GLP-1 use? (Logistic regression)
+
+Outcome: GLP-1 use. Each row is a separate model with one mental health measure. **Adjusted** = age (18–49, 50–64, 65+), sex, race/ethnicity, education, BMI category, urban/rural (+ survey year when pooled). Unadjusted and adjusted models use the same people.
+
+```{r}
+show_models <- function(pop) {
+  m <- ms[ms$pop == pop & ms$model %in% c("unadjusted", "adjusted"), ]
+  m$or_ci <- sprintf("%.2f (%.2f–%.2f)", m$OR, m$lo, m$hi)
+  m$p <- fmt_p(m$p)
+  m <- m[order(m$design, m$mh, m$model != "unadjusted"), c("design", "mh_label", "model", "n", "or_ci", "p")]
+  kable(m, row.names = FALSE,
+        col.names = c("Data", "Mental health measure", "Model", "n", "OR (95% CI)", "p"))
+}
+show_models("pop_dm")
+```
+
+```{r fig.height = 7}
+results$fig_forest
+```
+
+**How to read this figure.** Dots are odds ratios; lines are 95% CIs; the x-axis is on a log scale so 0.5 and 2 are the same distance from 1. A CI that crosses the dashed line at 1 is compatible with no association. If the blue (adjusted) dot sits closer to 1 than the gray (unadjusted) one, part of the crude association was explained by the covariates.
+
+<details><summary>Prediabetes or diabetes population (also adjusted for diabetes vs prediabetes)</summary>
+
+```{r}
+show_models("pop_predm_dm")
+```
+
+</details>
+
+<details><summary>Replication of the team's 2024 specification (4 age groups with 18–29 reference, 4 BMI groups), now weighted</summary>
+
+```{r}
+r <- ms[ms$model == "team_replication", ]
+r$or_ci <- sprintf("%.2f (%.2f–%.2f)", r$OR, r$lo, r$hi)
+kable(r[, c("design", "pop", "mh_label", "n", "or_ci")], row.names = FALSE,
+      col.names = c("Data", "Population", "Measure", "n", "OR (95% CI)"))
+```
+
+Team's unweighted SPSS results for comparison (2024, diabetes): depression OR 1.23 (1.03–1.46); anxiety OR 1.24 (1.03–1.49).
+
+</details>
+
+<details><summary>Full coefficient tables for the adjusted diabetes models</summary>
+
+```{r}
+fc <- results$full_coefs
+fc$or_ci <- sprintf("%.2f (%.2f–%.2f)", fc$OR, fc$lo, fc$hi)
+fc$p <- fmt_p(fc$p)
+kable(fc[, c("model_id", "term", "or_ci", "p")], row.names = FALSE,
+      col.names = c("Model", "Term", "OR (95% CI)", "p"))
+```
+
+</details>
+
+# Sensitivity analyses
+
+Adults with diagnosed diabetes. Compare each row to the primary adjusted OR above.
+
+* **7a** adds insurance, family income, and current insulin and diabetes-pill use (markers of diabetes severity and access).
+* **7b** flips the model: mental health is the outcome, GLP-1 use the predictor. Same covariates.
+* **7c** checks whether the association differs for men and women (effect modification).
+* **7d** is the unweighted model, shown only to explain why the team's numbers differ.
+
+```{r}
+s <- results$sens
+s$or_ci <- ifelse(is.na(s$OR), "", sprintf("%.2f (%.2f–%.2f)", s$OR, s$lo, s$hi))
+s$p <- fmt_p(s$p)
+kable(s[order(s$design, s$mh), c("design", "mh_label", "analysis", "n", "or_ci", "p")],
+      row.names = FALSE,
+      col.names = c("Data", "Measure", "Analysis", "n", "OR (95% CI)", "p"))
+```
+
+```{r results = "asis"}
+if (!is.null(results$cont_scores)) {
+  cat("\n**7e. Mean symptom scores, 2025** (PHQ-8 range 0–24; GAD-7 range 0–21)\n\n")
+  cs <- results$cont_scores
+  cs$glp1 <- ifelse(cs$glp1 == 1, "GLP-1 user", "Non-user")
+  print(kable(cs, digits = 2, col.names = c("Score", "Group", "Weighted mean", "SE")))
+}
+```
+
+# Results in plain language
+
+```{r results = "asis"}
+cat(sprintf(
+"* **How common is GLP-1 use?** Among adults with diagnosed diabetes, %s used a GLP-1 injectable in 2024 and %s in 2025.\n",
+get_pct("2024"), get_pct("2025")))
+cat(sprintf(
+"* **Depression.** Pooling both years, adults ever told they had depression had %s for GLP-1 use after adjustment (unadjusted %s).\n",
+get_or("Pooled", mh = "dep_ever"), get_or("Pooled", mh = "dep_ever", model = "unadjusted")))
+cat(sprintf(
+"* **Anxiety.** Pooled adjusted %s (unadjusted %s).\n",
+get_or("Pooled", mh = "anx_ever"), get_or("Pooled", mh = "anx_ever", model = "unadjusted")))
+cat(sprintf(
+"* **Current symptoms (2025 only).** A positive PHQ-8 screen: %s. A positive GAD-7 screen: %s.\n",
+get_or("2025", mh = "phq_pos"), get_or("2025", mh = "gad_pos")))
+```
+
+**What this can and cannot say.** These are associations in one survey snapshot. A positive OR is consistent with several stories: people with depression may see doctors more and get prescribed GLP-1s more often (detection and access), GLP-1s may be prescribed for heavier patients who also have more depression (confounding by severity), or GLP-1s could affect mood in either direction. The survey cannot tell these apart, because it does not record when the medication started or when depression began.
+
+# Limitations
+
+1. **Cross-sectional.** No time order between GLP-1 start and mental health.
+2. **Exposure is self-reported and broad.** The question asks about any non-insulin injectable for blood sugar or weight. It is mostly GLP-1s but not only, and it misses oral semaglutide.
+3. **Restricted universe.** Only adults with prediabetes or diabetes were asked, so results do not cover people using GLP-1s for weight loss alone.
+4. **"Ever told" measures** capture lifetime diagnoses, which may predate GLP-1 use. PHQ-8/GAD-7 (2025) measure the past two weeks but are screens, not diagnoses.
+5. **Residual confounding** by diabetes duration, A1c, other medications, and healthcare use, which NHIS does not measure (or measures crudely).
+6. **Self-reported BMI** tends to underestimate obesity.
+7. **Multiple comparisons.** Several measures, years and populations were tested; treat single p-values near 0.05 with caution.
+
+# Reproducibility
+
+```{r}
+print(results$settings)
+print(results$session)
+```
