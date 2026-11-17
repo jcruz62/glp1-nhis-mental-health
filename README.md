@@ -1,172 +1,237 @@
-<div align="center">
+# GLP-1 Medication Use and Mental Health Among U.S. Adults with Diabetes
 
-# GLP-1 Use and Mental Health Among U.S. Adults with Diabetes
+**National Health Interview Survey, 2024-2025**
 
-**Who uses GLP-1 medications, and are depression and anxiety part of the story?**
+Jade Cruz, UC San Diego (Biostatistics MS)
+Student analyst with Dennis R. Trinidad, PhD, MPH, UC San Diego Herbert Wertheim School of Public Health
 
-![R](https://img.shields.io/badge/R-survey%20package-276DC3?logo=r&logoColor=white)
-![Data](https://img.shields.io/badge/data-NHIS%202024--2025-2E7D32)
-![Design](https://img.shields.io/badge/design-cross--sectional-6A1B9A)
-![Validated](https://img.shields.io/badge/validated-matches%20NCHS%20exactly-success)
-![Status](https://img.shields.io/badge/status-analysis%20complete-blue)
+![Language](https://img.shields.io/badge/language-R-276DC3?style=flat-square)
+![Data](https://img.shields.io/badge/data-NHIS%202024--2025-555555?style=flat-square)
+![Status](https://img.shields.io/badge/status-analysis%20complete-555555?style=flat-square)
 
-**Jade Cruz** · UC San Diego, Biostatistics MS
-Student analyst with Dennis R. Trinidad, PhD, MPH · UCSD Herbert Wertheim School of Public Health
-
-[Full write-up](REPORT.md) · [All tables](results/tables.md) · [Analysis code](analysis/glp1_mental_health.Rmd) · [Validation](docs/validation.md) · [Work log](docs/work_log.md)
-
-</div>
+[Full report](REPORT.md) | [All tables](results/tables.md) | [Analysis code](analysis/glp1_mental_health.Rmd) | [Validation](docs/validation.md) | [Work log](docs/work_log.md)
 
 ---
 
-## At a glance
+## Summary
 
-| 👥 Sample | 💉 GLP-1 use, 2024 | 💉 GLP-1 use, 2025 | 🧠 Depression link after adjustment |
-|:---:|:---:|:---:|:---:|
-| **6,397** U.S. adults with diabetes | **26.5%** | **29.9%** | **OR 1.12** (95% CI 0.95-1.31), not significant |
+**Objective.** To describe GLP-1 medication use among U.S. adults with diagnosed diabetes, estimate its association with depression and anxiety, and test whether sociodemographic differences in use persist after accounting for mental health.
 
-## Key findings
+**Design.** Cross-sectional analysis of the 2024 and 2025 National Health Interview Survey (NHIS) Sample Adult files, using survey weights, strata, and primary sampling units throughout.
 
-1. **GLP-1 use is rising.** Among U.S. adults with diagnosed diabetes, use rose from 26.5% to 29.9% in one year, roughly 7 to 8 million adults ([approximate](results/overall_prevalence.md)).
-2. **Weight and age drive who uses them.** Use is highest with obesity (38% in 2025) and at ages 50-64, and lowest among non-Hispanic Asian adults (11%) and adults 65 and older (21%).
-3. **Depression is linked to use, but not after adjustment.** Adults ever told they had depression use GLP-1s more (36% vs 28% in 2025), but that gap is mostly explained by age, BMI and other traits. Anxiety and the 2025 PHQ-8 and GAD-7 symptom screens show no clear link.
-4. **Group differences hold up.** Adding depression and anxiety to the model leaves every sociodemographic difference essentially unchanged (eg, obesity OR 2.39 vs 2.37).
+**Participants.** 6,397 adults with diagnosed diabetes who answered the GLP-1 question (2024, n = 3,702; 2025, n = 2,695).
 
-> Cross-sectional data: these are associations, not causal effects.
+**Results.** Weighted GLP-1 use rose from 26.5% (95% CI, 24.7-28.5) in 2024 to 29.9% (95% CI, 27.7-32.1) in 2025. Use was highest among adults with obesity and those aged 50-64 years, and lowest among non-Hispanic Asian adults and adults aged 65 years or older. Lifetime depression was associated with higher crude odds of use (pooled OR, 1.40; 95% CI, 1.20-1.64) but not after adjustment (OR, 1.12; 95% CI, 0.95-1.31). Anxiety and current symptoms (PHQ-8 and GAD-7 scores of 10 or higher) showed no clear association. Sociodemographic differences in use were unchanged after adding depression and anxiety to the model.
 
-## Figures
+**Conclusion.** Differences in who uses GLP-1 medications reflect age, body mass index, and sociodemographic factors rather than mental health history. Because the data are cross-sectional, these findings are associations, not causal effects.
 
-**GLP-1 use rose most among women and non-Hispanic White adults, and stayed flat for adults 65 and older.**
+---
 
-![Figure 1. Weighted GLP-1 use by group, 2024 vs 2025](figures/fig1_glp1_use_by_group.png)
+## Results
 
-<details>
-<summary><b>Figure 2.</b> Mental health and GLP-1 use: the association shrinks after adjustment</summary>
+### 1. GLP-1 use by population group
 
-<br>
+**Table 1.** Weighted prevalence of GLP-1 use among U.S. adults with diagnosed diabetes, 2024 and 2025 (report Table 2)
 
-![Figure 2. Unadjusted and adjusted odds ratios](figures/fig2_mental_health_odds_ratios.png)
+| Characteristic | 2024, % (95% CI) | 2025, % (95% CI) |
+|:---|:---:|:---:|
+| **Overall** | **26.5 (24.7-28.5)** | **29.9 (27.7-32.1)** |
+| *Age, y* | | |
+| 18-49 | 28.9 (23.9-34.2) | 36.3 (30.6-42.4) |
+| 50-64 | 33.3 (29.9-36.9) | 38.4 (34.5-42.5) |
+| 65 or older | 20.8 (18.5-23.4) | 20.8 (18.6-23.2) |
+| *Sex* | | |
+| Male | 25.9 (23.1-28.8) | 26.3 (23.6-29.2) |
+| Female | 27.2 (24.8-29.8) | 33.4 (30.2-36.8) |
+| *Race and ethnicity* | | |
+| Non-Hispanic White | 26.2 (24.0-28.4) | 33.5 (30.8-36.3) |
+| Hispanic | 31.3 (25.6-37.5) | 29.9 (23.8-36.5) |
+| Non-Hispanic Black | 26.5 (21.4-32.2) | 24.5 (19.6-29.9) |
+| Non-Hispanic Asian | 12.1 (7.1-18.8) | 10.9 (6.2-17.4) |
+| *BMI category* | | |
+| Underweight or healthy weight | 16.3 (12.7-20.6) | 15.8 (12.0-20.3) |
+| Overweight | 22.2 (19.1-25.5) | 24.7 (21.2-28.6) |
+| Obesity | 32.4 (29.7-35.1) | 37.9 (34.9-41.0) |
+| *Ever told depression* | | |
+| Yes | 31.6 (27.8-35.5) | 36.1 (31.6-40.7) |
+| No | 25.1 (22.9-27.3) | 27.8 (25.3-30.4) |
 
-Gray = unadjusted, blue = adjusted. Lines crossing the dashed line at 1 mean no clear difference.
+Weighted percentages with Korn-Graubard 95% CIs. Full table with education, urbanicity, insurance, income, anxiety, PHQ-8, and GAD-7: [results/tables.md](results/tables.md).
 
-</details>
+![Figure 1](figures/fig1_glp1_use_by_group.png)
 
-<details>
-<summary><b>Figure 3.</b> Sociodemographic differences are unchanged after adding depression and anxiety</summary>
+**Figure 1.** Weighted prevalence of GLP-1 use by group, 2024 (gray) and 2025 (blue). Points are weighted percentages; bars are 95% CIs. Use increased among women and non-Hispanic White adults and was unchanged among adults aged 65 years or older.
 
-<br>
+### 2. Association of mental health with GLP-1 use
 
-![Figure 3. Model 1 vs Model 2 odds ratios](figures/fig3_model1_vs_model2.png)
+**Table 2.** Odds ratios for GLP-1 use by mental health measure, adults with diagnosed diabetes (report Table 3)
 
-Gray = Model 1 (sociodemographics and BMI), blue = Model 2 (+ depression and anxiety). The pairs line up in every row.
+| Measure | Data | n | Unadjusted OR (95% CI) | Adjusted OR (95% CI) |
+|:---|:---:|---:|:---:|:---:|
+| Ever told depression | 2024 | 3,598 | 1.35 (1.09-1.67) | 1.23 (0.99-1.52) |
+| Ever told anxiety | 2024 | 3,594 | 1.29 (1.03-1.63) | 1.16 (0.92-1.46) |
+| Ever told depression | 2025 | 2,625 | 1.44 (1.14-1.81) | 0.98 (0.77-1.25) |
+| Ever told anxiety | 2025 | 2,624 | 1.16 (0.91-1.49) | 0.77 (0.59-1.00) |
+| PHQ-8 score of 10 or higher | 2025 | 2,570 | 1.16 (0.85-1.60) | 0.92 (0.65-1.28) |
+| GAD-7 score of 10 or higher | 2025 | 2,565 | 1.08 (0.74-1.57) | 0.81 (0.54-1.20) |
+| **Ever told depression** | **2024-2025** | **6,223** | **1.40 (1.20-1.64)** | **1.12 (0.95-1.31)** |
+| **Ever told anxiety** | **2024-2025** | **6,218** | **1.23 (1.04-1.45)** | **0.95 (0.80-1.14)** |
 
-</details>
+Survey-weighted logistic regression; each row is a separate model. Adjusted models include age, sex, race and ethnicity, education, BMI category, and urbanicity (plus survey year when pooled). Unadjusted and adjusted models use the same respondents.
 
-## Work completed
+![Figure 2](figures/fig2_mental_health_odds_ratios.png)
 
-| Area | What was done | Where |
-|---|---|---|
-| Audit of the team's 2024 work | Found unweighted estimates, a mislabeled population, swapped depression/anxiety labels, a BMI coding issue, CI typos and unflagged small cells | [docs/team_2024_audit.md](docs/team_2024_audit.md) |
-| Reproduction | Rebuilt the team's 2024 SPSS table and models exactly, then corrected them step by step | Tables R1-R3 in [results/tables.md](results/tables.md) |
-| 2025 extension | Dr. Trinidad's Table and Logistic Regression for 2025, plus 2024 and pooled | Tables 2-3 |
-| Improvements | Survey design throughout, new 2025 PHQ-8/GAD-7 measures, Table 1 by GLP-1 use, Model 1 vs Model 2 comparison, prevalence ratios, sensitivity analyses | Tables 1, 4, eTable 1; Figures 1-3 |
-| Validation | Exact match to NCHS Data Brief 537; independent Python cross-check of every main table | [docs/validation.md](docs/validation.md), [validation/](validation/) |
-| Decisions | Every analytic choice with its reason, a shared model spec for the team, open questions | [docs/analysis_decisions.md](docs/analysis_decisions.md) |
-| Earlier version | First full analysis presented Oct 30, kept for the record | [analysis/archive/](analysis/archive/v1_2026-10-30/) |
+**Figure 2.** Unadjusted (gray) and adjusted (blue) odds ratios for GLP-1 use. Bars are 95% CIs on a log scale; the dashed line marks no association. After adjustment, every interval includes 1.
 
-Full timeline, including work in progress: [docs/work_log.md](docs/work_log.md)
+### 3. Sociodemographic differences before and after accounting for mental health
 
-## Research question
+**Table 3.** Odds ratios for GLP-1 use, pooled 2024-2025, n = 6,214 (report Table 4)
 
-Among U.S. adults with diagnosed diabetes:
-- Who uses GLP-1 medications?
-- Are depression and anxiety associated with GLP-1 use after accounting for sociodemographic factors and BMI?
-- Do sociodemographic differences in use hold up after accounting for mental health?
+| Characteristic (reference) | Model 1 OR (95% CI) | Model 2 OR (95% CI) |
+|:---|:---:|:---:|
+| Age 50-64 y (18-49 y) | 1.23 (0.99-1.52) | 1.22 (0.98-1.51) |
+| Age 65 y or older (18-49 y) | 0.62 (0.50-0.76) | 0.61 (0.50-0.76) |
+| Female (male) | 1.28 (1.11-1.48) | 1.27 (1.10-1.48) |
+| Hispanic (non-Hispanic White) | 1.07 (0.85-1.34) | 1.07 (0.85-1.34) |
+| Non-Hispanic Black (non-Hispanic White) | 0.75 (0.60-0.93) | 0.75 (0.60-0.94) |
+| Non-Hispanic Asian (non-Hispanic White) | 0.38 (0.25-0.56) | 0.38 (0.25-0.57) |
+| Some college (high school or less) | 1.38 (1.16-1.63) | 1.38 (1.16-1.63) |
+| Bachelor's degree or higher (high school or less) | 1.38 (1.15-1.64) | 1.38 (1.15-1.65) |
+| Overweight (underweight or healthy weight) | 1.51 (1.20-1.91) | 1.52 (1.20-1.92) |
+| Obesity (underweight or healthy weight) | 2.39 (1.91-2.98) | 2.37 (1.90-2.96) |
+| Nonmetropolitan (metropolitan) | 1.09 (0.92-1.30) | 1.09 (0.92-1.30) |
+| Ever told depression (no) | Not included | 1.23 (1.02-1.48) |
+| Ever told anxiety (no) | Not included | 0.84 (0.68-1.04) |
 
-## Data
+Model 1 includes sociodemographic factors, BMI category, and survey year. Model 2 adds depression and anxiety, which are mutually adjusted. Both models use the same respondents.
 
-**National Health Interview Survey (NHIS), 2024 and 2025 Sample Adult files**, a nationally representative household survey run by NCHS.
+![Figure 3](figures/fig3_model1_vs_model2.png)
 
-| Measure | NHIS item |
-|---|---|
-| GLP-1 use | "Other than insulin, are you taking any injectable medications to lower your blood sugar or lose weight?" (asked only of adults with prediabetes or diabetes) |
-| Depression, anxiety | Ever told by a health professional (2024 and 2025) |
-| Current symptoms | PHQ-8 and GAD-7 score ≥10 (2025 only) |
+**Figure 3.** Odds ratios from Model 1 (gray) and Model 2 (blue). Estimates are nearly identical in every row, indicating that mental health does not explain sociodemographic differences in GLP-1 use.
 
-Full variable list and coding: [docs/variable_map.md](docs/variable_map.md)
+### 4. Sensitivity analyses
 
-<details>
-<summary><b>Methods</b></summary>
+**Table 4.** Adjusted association of depression and anxiety with GLP-1 use under alternative specifications, pooled 2024-2025 (report eTable 1)
 
-<br>
+| Specification | Depression (95% CI) | Anxiety (95% CI) |
+|:---|:---:|:---:|
+| Primary adjusted model, OR | 1.12 (0.95-1.31) | 0.95 (0.80-1.14) |
+| Adding insurance and family income, OR | 1.21 (1.03-1.42) | 1.01 (0.84-1.21) |
+| Adding current insulin and diabetes pills, OR | 1.11 (0.94-1.30) | 0.96 (0.80-1.14) |
+| Prevalence ratio | 1.07 (0.97-1.19) | 0.97 (0.86-1.09) |
+| Women only, OR | 1.18 (0.96-1.46) | 1.01 (0.80-1.26) |
+| Men only, OR | 1.03 (0.80-1.32) | 0.87 (0.66-1.15) |
+| Interaction with sex, P value | .25 | .26 |
+| Unweighted model, OR | 1.17 (1.02-1.33) | 1.08 (0.94-1.24) |
+| Prediabetes or diabetes population, OR | 1.17 (1.01-1.34) | 1.06 (0.91-1.24) |
 
-| Step | What was done |
-|---|---|
-| Population | Adults ≥18 with diagnosed diabetes who answered the GLP-1 question (n = 3,702 in 2024; 2,695 in 2025) |
-| Outcome | GLP-1 use (yes/no) |
-| Main explanatory variables | Ever told depression; ever told anxiety; PHQ-8 ≥10; GAD-7 ≥10 |
+The anxiety estimate is stable across specifications. The depression estimate becomes borderline significant when insurance and income are added and in the broader prediabetes-or-diabetes population.
+
+---
+
+## Data and Methods
+
+| Component | Specification |
+|:---|:---|
+| Data source | NHIS 2024 and 2025 Sample Adult public-use files (National Center for Health Statistics) |
+| Population | Adults aged 18 years or older with diagnosed diabetes who answered the GLP-1 question |
+| Outcome | GLP-1 use: "Other than insulin, are you taking any injectable medications to lower your blood sugar or lose weight?" Asked only of adults with prediabetes or diabetes |
+| Mental health measures | Ever told depression and ever told anxiety (both years); PHQ-8 and GAD-7 scores of 10 or higher (2025 only) |
 | Covariates | Age, sex, race and ethnicity, education, BMI category (NCHS `BMICAT_A`), urbanicity; survey year when pooled |
-| Descriptives | Weighted percentages with Korn-Graubard 95% CIs |
+| Prevalence | Weighted percentages with Korn-Graubard 95% CIs |
 | Models | Survey-weighted logistic regression (`survey::svyglm`, quasibinomial); subgroups analyzed as domains of the full design |
-| Pooling | 2024 and 2025 stacked, weights divided by 2 |
-| Sensitivity | Extra covariates (insurance, income, insulin, diabetes pills), prevalence ratios, sex-stratified models and interaction test, unweighted model, prediabetes-or-diabetes population |
+| Pooling | Years stacked with weights divided by 2 |
+| Missing data | Complete-case analysis (under 2% missing for every covariate) |
+| Reporting | STROBE guidelines for cross-sectional studies |
 
-</details>
+Variable names and coding: [docs/variable_map.md](docs/variable_map.md). Analytic decisions and rationale: [docs/analysis_decisions.md](docs/analysis_decisions.md).
 
-<details>
-<summary><b>Validation</b></summary>
+### Validation
 
-<br>
+Weighted 2024 estimates were compared with NCHS Data Brief 537 before any results were interpreted.
 
-- Weighted 2024 estimates **match NCHS Data Brief 537 exactly** (eg, 26.5% overall, 33.3% at ages 50-64).
-- Key estimates were **recomputed independently** and matched.
-- The team's earlier **unweighted 2024 SPSS results were reproduced** within 0.01, then corrected step by step. Adding the survey design widened the CIs; the depression and anxiety labels in the earlier diabetes table had been swapped.
+| Group | NCHS published, % | This analysis, % |
+|:---|:---:|:---:|
+| Overall | 26.5 | 26.5 |
+| Men | 25.9 | 25.9 |
+| Women | 27.2 | 27.2 |
+| Age 50-64 y | 33.3 | 33.3 |
+| Age 65 y or older | 20.8 | 20.8 |
+| Non-Hispanic Asian | 12.1 | 12.1 |
+| Obesity | 32.4 | 32.4 |
 
-Details: [docs/validation.md](docs/validation.md)
+All main tables were also recomputed independently in Python ([validation/](validation/)), and the team's earlier unweighted 2024 SPSS results were reproduced and corrected step by step. Details: [docs/validation.md](docs/validation.md) and [docs/team_2024_audit.md](docs/team_2024_audit.md).
 
-</details>
+### Limitations
 
-## Repository layout
+- Cross-sectional design: the temporal order of GLP-1 use and mental health conditions is unknown.
+- The GLP-1 item covers any non-insulin injectable for blood sugar or weight and does not capture oral semaglutide.
+- Only adults with prediabetes or diabetes were asked about GLP-1 use.
+- Lifetime diagnoses may predate GLP-1 use; PHQ-8 and GAD-7 are screening tools and were collected in 2025 only.
+- Height, weight, diagnoses, and medication use are self-reported.
+- Residual confounding by diabetes duration, glycemic control, other medications, and health care use is possible.
+
+---
+
+## Work Completed
+
+| Area | Description | Location |
+|:---|:---|:---|
+| Audit of prior work | Review of the team's 2024 output: unweighted estimates, mislabeled population, swapped depression and anxiety labels, BMI coding issue, CI errors, unflagged small cells | [docs/team_2024_audit.md](docs/team_2024_audit.md) |
+| Reproduction | Rebuilt the team's 2024 SPSS table and models, then corrected them step by step | Tables R1-R3, [results/tables.md](results/tables.md) |
+| 2025 extension | Prevalence table and logistic regression for 2025, alongside 2024 and pooled estimates | Tables 1-2 |
+| Analytic improvements | Survey design throughout; 2025 PHQ-8 and GAD-7; characteristics by GLP-1 use; Model 1 vs Model 2 comparison; prevalence ratios; sensitivity analyses | Tables 3-4, Figures 1-3 |
+| Validation | Exact match to published NCHS estimates; independent recomputation of all main tables | [docs/validation.md](docs/validation.md) |
+| Documentation | Variable map, analytic decisions, shared model specification, open questions | [docs/](docs/) |
+| Earlier version | First full analysis (October 30, 2026), retained for the record | [analysis/archive/](analysis/archive/v1_2026-10-30/) |
+
+A dated record of the work, including items in progress, is in [docs/work_log.md](docs/work_log.md).
+
+## Repository Structure
 
 ```
 analysis/
-  glp1_mental_health.Rmd          current analysis: data prep, tables, figures (knits to HTML)
-  archive/v1_2026-10-30/          first version (Oct 30), superseded
+  glp1_mental_health.Rmd          Current analysis (data preparation, tables, figures)
+  archive/v1_2026-10-30/          First version, superseded
 results/
-  tables.md                       every table (Check, R1-R3, Tables 1-4, eTable 1)
-  glp1_mental_health.html         knitted report (download to view)
-  overall_prevalence.md           supplementary prevalence estimates (approximate)
+  tables.md                       All tables from the report
+  glp1_mental_health.html         Knitted report
+  overall_prevalence.md           Supplementary prevalence estimates (approximate)
 figures/                          Figures 1-3
-validation/                       independent Python checks (cross-check, team reproduction, audit)
+validation/                       Independent Python checks
 docs/
-  variable_map.md                 NHIS variables, years and coding
-  validation.md                   summary of all checks
-  team_2024_audit.md              review of the team's original 2024 output
-  analysis_decisions.md           decisions, shared model spec, open questions
-  work_log.md                     timeline of the work
-data/raw/                         NHIS CSV files (not committed)
-REPORT.md                         full write-up
+  variable_map.md                 NHIS variables, years, and coding
+  validation.md                   Summary of all validation checks
+  team_2024_audit.md              Review of the team's 2024 output
+  analysis_decisions.md           Decisions, model specification, open questions
+  work_log.md                     Project timeline
+data/raw/                         NHIS data files (not committed)
+REPORT.md                         Full report
 ```
 
-## How to run
+## Reproducing the Analysis
 
-1. Download the 2024 and 2025 **Sample Adult CSV** files from the NHIS documentation pages (`adult24csv.zip`, `adult25csv.zip`) and unzip `adult24.csv` and `adult25.csv` into `data/raw/`.
-2. In R:
+1. Download the 2024 and 2025 Sample Adult CSV files (`adult24csv.zip`, `adult25csv.zip`) from the NHIS documentation pages and place `adult24.csv` and `adult25.csv` in `data/raw/`.
+2. Install the required R packages:
    ```r
    install.packages(c("survey", "dplyr", "tidyr", "ggplot2", "knitr", "kableExtra"))
    ```
-3. Open `analysis/glp1_mental_health.Rmd` in RStudio and click **Knit**.
-4. Check the **NCHS check** table first: every difference should be 0.
+3. Open `analysis/glp1_mental_health.Rmd` in RStudio and knit to HTML.
+4. Confirm that the NCHS check table shows a difference of 0 for every row before reviewing results.
 
-## Status
+## Project Status
 
 - [x] Research question and analysis plan
-- [x] NHIS 2024 and 2025 variables confirmed
+- [x] Variable confirmation for NHIS 2024 and 2025
 - [x] Data preparation and survey design
-- [x] Weighted descriptive tables (Tables 1-2)
-- [x] Main models and sensitivity analyses (Tables 3-4, eTable 1)
-- [x] Reproduction and correction of the team's 2024 results
-- [x] Independent validation (NCHS check and Python cross-check)
-- [ ] Team decisions: diabetes only vs prediabetes or diabetes; insurance and income in the main model
-- [ ] Code cleanup: name every function argument
+- [x] Weighted descriptive analysis
+- [x] Primary models and sensitivity analyses
+- [x] Reproduction and correction of prior team results
+- [x] Independent validation
+- [ ] Team decisions on primary population and covariate set
+- [ ] Code refinement (explicitly named function arguments)
 - [ ] Manuscript draft
+
+## Data Source
+
+National Center for Health Statistics. National Health Interview Survey, 2024 and 2025. Public-use data files and documentation. Hyattsville, MD: NCHS.
