@@ -1,44 +1,60 @@
-# GLP-1 Receptor Agonist Use and Mental Health Among U.S. Adults with Diabetes
+# GLP-1 Use and Mental Health Among U.S. Adults with Diabetes
 
-**Full write-up:** [REPORT.md](REPORT.md) (JAMA-style: key points, structured abstract, methods, results, discussion)
+**Full write-up:** [REPORT.md](REPORT.md) (JAMA-style: key points, methods, results, limitations)
 
-**Jade Cruz** · UC San Diego, Biostatistics MS · *In progress*
+**Jade Cruz** · UC San Diego, Biostatistics MS · Student analyst with Dennis R. Trinidad, PhD, MPH (UCSD Herbert Wertheim School of Public Health)
 
 ## Research question
-Among U.S. adults with diabetes, is **current GLP-1 receptor agonist use** (e.g. semaglutide, liraglutide, tirzepatide) associated with **depression and anxiety symptoms**?
+Among U.S. adults with diagnosed diabetes, **who uses GLP-1 medications**, are **depression and anxiety** associated with GLP-1 use, and do sociodemographic differences in use hold up after accounting for mental health?
 
 ## Data
-**National Health Interview Survey (NHIS)**, adult sample: a nationally representative, cross-sectional household survey run by NCHS. All estimates must use the survey **weights, strata and PSUs** so they generalize to U.S. adults.
+**National Health Interview Survey (NHIS), 2024 and 2025 Sample Adult files.** NHIS is a nationally representative, cross-sectional household survey run by NCHS. All estimates use the survey **weights, strata and PSUs** so they describe U.S. adults with diabetes.
 
-> **To confirm in the codebook:** which NHIS year(s) ask about GLP-1 / injectable diabetes or weight-loss medication use, and which depression/anxiety measures (e.g. PHQ / GAD symptom scales) are in those same years. Variable names go in `docs/variable_map.md` once confirmed.
+- GLP-1 use (`DIBGLP_A`): "Other than insulin, are you taking any injectable medications to lower your blood sugar or lose weight?" Asked only of adults with prediabetes or diabetes.
+- Mental health: ever told depression (`DEPEV_A`) and anxiety (`ANXEV_A`) in both years; PHQ-8 and GAD-7 symptom screens (`PHQCAT_A`, `GADCAT_A`) in 2025 only.
+- Full list: [docs/variable_map.md](docs/variable_map.md).
 
-## Analysis plan
-| Step | Plan |
+## Methods (short)
+| Step | What was done |
 |---|---|
-| Population | Adults with self-reported diagnosed diabetes |
-| Exposure | Current GLP-1 RA use (yes/no) |
-| Outcomes | Depression symptoms; anxiety symptoms (scale scores and clinical cut-offs) |
-| Model | Survey-weighted logistic regression (`survey::svyglm`, quasibinomial), with domain analysis for the diabetes subgroup (don't subset the design) |
-| Confounders | Diabetes severity / insulin use, BMI, age, sex, race/ethnicity, income, insurance, comorbidities |
+| Population | Adults ≥18 with diagnosed diabetes who answered the GLP-1 question (n = 3,702 in 2024; 2,695 in 2025) |
+| Outcome | GLP-1 use (yes/no) |
+| Main explanatory variables | Ever told depression; ever told anxiety; PHQ-8 ≥10; GAD-7 ≥10 |
+| Covariates | Age, sex, race and ethnicity, education, BMI category (NCHS `BMICAT_A`), urbanicity; survey year when pooled |
+| Descriptives | Weighted percentages with Korn-Graubard 95% CIs |
+| Models | Survey-weighted logistic regression (`survey::svyglm`, quasibinomial); subgroups analyzed as domains of the full design |
+| Pooling | 2024 and 2025 stacked, weights divided by 2 |
+| Sensitivity | Extra covariates (insurance, income, insulin, diabetes pills), prevalence ratios, sex-stratified models and interaction test, unweighted model, prediabetes-or-diabetes population |
+| Validation | Weighted 2024 estimates match NCHS Data Brief 537 exactly; the team's earlier unweighted SPSS results were reproduced, then corrected step by step |
 
-**Key threat: confounding by indication.** People with more severe diabetes or higher BMI are more likely to be prescribed GLP-1s *and* to have worse mental health. Plans to handle it:
-- Adjust for severity proxies (insulin use, years since diagnosis, complications).
-- Propensity-score weighting as a sensitivity analysis.
-- E-values to show how strong unmeasured confounding would have to be to explain the result away.
-- The data are cross-sectional, so results are **associations, not causal effects**. Reverse causation is also possible.
+## Key findings
+- GLP-1 use among adults with diabetes rose from **26.5%** (95% CI 24.7-28.5) in 2024 to **29.9%** (27.7-32.1) in 2025.
+- Use is highest with obesity and at ages 50-64, and lowest among non-Hispanic Asian adults and adults 65 and older.
+- Adults ever told they had depression use GLP-1s more (unadjusted pooled OR 1.40, 1.20-1.64), but the association is not clear after adjustment (OR 1.12, 0.95-1.31). Anxiety and the 2025 PHQ-8/GAD-7 screens show no clear association.
+- Sociodemographic differences in GLP-1 use are essentially unchanged after adding depression and anxiety (eg, obesity OR 2.39 vs 2.37).
+- Cross-sectional data: associations, not causal effects.
+
+## Repository layout
+```
+analysis/glp1_mental_health.Rmd   all data prep, tables and figures (knits to HTML)
+figures/                          Figures 1-3 from the knitted report
+docs/variable_map.md              NHIS variables, years and coding
+data/raw/                         NHIS CSV files (not committed)
+REPORT.md                         write-up
+```
+
+## How to run
+1. Download the 2024 and 2025 **Sample Adult CSV** files from the NHIS documentation pages (`adult24csv.zip`, `adult25csv.zip`) and unzip `adult24.csv` and `adult25.csv` into `data/raw/`.
+2. In R: `install.packages(c("survey", "dplyr", "tidyr", "ggplot2", "knitr", "kableExtra"))`
+3. Open `analysis/glp1_mental_health.Rmd` in RStudio and click **Knit**.
+4. Check the **NCHS check** table first: every difference should be 0.
 
 ## Status
-- [x] Research question and confounding diagram
-- [ ] Confirm NHIS year(s) and variables
-- [ ] Data download and cleaning script
-- [ ] Weighted descriptive table (Table 1)
-- [ ] Main models and sensitivity analyses
-- [ ] Write-up
-
-## Planned layout
-```
-data/raw/         NHIS files (not committed; downloaded by script)
-analysis/         R scripts: 01_clean.R, 02_descriptives.R, 03_models.R
-docs/             variable map, codebook notes
-figures/, results/
-```
+- [x] Research question and analysis plan
+- [x] NHIS 2024 and 2025 variables confirmed
+- [x] Data preparation and survey design
+- [x] Weighted descriptive tables (Tables 1-2)
+- [x] Main models and sensitivity analyses (Tables 3-4, eTable 1)
+- [x] Reproduction and correction of the team's 2024 results
+- [ ] Team decisions: diabetes only vs prediabetes or diabetes; insurance and income in the main model
+- [ ] Manuscript draft
