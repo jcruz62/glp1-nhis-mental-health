@@ -1,5 +1,7 @@
 # GLP-1 Receptor Agonist Use and Mental Health Among U.S. Adults with Diabetes
 
+**Full write-up:** [REPORT.md](REPORT.md) (JAMA-style: key points, structured abstract, methods, results, discussion)
+
 **Jade Cruz** · UC San Diego, Biostatistics MS · *In progress*
 
 ## Research question
