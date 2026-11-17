@@ -5,12 +5,6 @@
 Jade Cruz, UC San Diego (Biostatistics MS)
 Student analyst with Dennis R. Trinidad, PhD, MPH, UC San Diego Herbert Wertheim School of Public Health
 
-![Language](https://img.shields.io/badge/language-R-276DC3?style=flat-square)
-![Data](https://img.shields.io/badge/data-NHIS%202024--2025-555555?style=flat-square)
-![Status](https://img.shields.io/badge/status-analysis%20complete-555555?style=flat-square)
-
-[Full report](REPORT.md) | [All tables](results/tables.md) | [Analysis code](analysis/glp1_mental_health.Rmd) | [Validation](docs/validation.md) | [Work log](docs/work_log.md)
-
 ---
 
 ## Summary
