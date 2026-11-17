@@ -1,0 +1,1107 @@
+---
+title: "GLP-1 Use and Mental Health Among US Adults With Diabetes"
+subtitle: "National Health Interview Survey, 2024–2025"
+author: "Jade Cruz · PI: Dennis R. Trinidad, PhD, MPH"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+---
+
+<style>
+/* JAMA-style tables: Arial, left-aligned bold title, no vertical lines */
+body, table, caption { font-family: Arial, Helvetica, sans-serif; }
+caption { text-align: left; font-weight: bold; color: #000; font-size: 14px; }
+</style>
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 7, fig.height = 5, dpi = 200)
+```
+
+# Research goal and objectives
+
+**Goal.** Describe who uses GLP-1 injectable medications among US adults with
+diagnosed diabetes in 2024 and 2025, and examine whether depression and anxiety
+are associated with GLP-1 use after accounting for sociodemographic factors and
+body mass index (BMI).
+
+**Objectives**
+
+1. **Who uses GLP-1s?** Estimate the weighted prevalence of GLP-1 use overall and
+   by sociodemographic, clinical, and mental health characteristics in 2024 and
+   2025 (Dr. Trinidad's "Table").
+2. **Is mental health associated with GLP-1 use?** Estimate unadjusted and
+   adjusted odds ratios for GLP-1 use by lifetime depression and anxiety
+   (2024 and 2025) and by current symptoms on the PHQ-8 and GAD-7 (2025 only)
+   (Dr. Trinidad's "Logistic Regression").
+3. **Do sociodemographic differences hold up?** Test whether differences in
+   GLP-1 use by age, sex, race and ethnicity, education, BMI, and urbanicity
+   change after accounting for depression and anxiety (Dr. Trinidad's
+   improvement question).
+4. **Are the findings robust?** Repeat the main models with extra covariates,
+   prevalence ratios, sex-specific models, an unweighted model, and a broader
+   population.
+
+**Before the objectives: check the team's earlier work.** Reproduce the team's
+2024 SPSS table and logistic regression exactly as they were run, then show
+step by step what changes with corrected BMI and the survey design.
+
+**Study design at a glance**
+
+| Item | Choice |
+|---|---|
+| Data | NHIS 2024 and 2025 Sample Adult public-use files |
+| Design | Cross-sectional; results are associations, not effects |
+| Population | Adults ≥18 y with diagnosed diabetes who answered the GLP-1 question |
+| Outcome | GLP-1 use: "Other than insulin, are you taking any injectable medications to lower your blood sugar or lose weight?" |
+| Main explanatory variables | Ever told depression; ever told anxiety; PHQ-8 ≥10; GAD-7 ≥10 |
+| Covariates | Age, sex, race and ethnicity, education, BMI category, urbanicity (+ survey year when pooled) |
+| Analysis | Survey-weighted prevalence (Korn-Graubard CIs) and survey-weighted logistic regression |
+| Reporting | STROBE (cross-sectional) |
+
+**Key analytic decisions** (change these only after discussing with the team)
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | Main population = diagnosed diabetes only | Matches the NCHS data brief; everyone has the same reason to be prescribed |
+| 2 | Pooled weights = sample adult weight ÷ 2 | NCHS rule for pooling 2 years; 2024 and 2025 strata codes do not overlap |
+| 3 | Age 18–49 combined; underweight combined with healthy weight; AIAN combined with other or multiple race | Groups too small among adults with diabetes (eg, 36 adults aged 18–29 in 2024) |
+| 4 | PHQ-8 and GAD-7 ≥10 taken from NCHS's own category variables (PHQCAT_A, GADCAT_A) | Official scoring; matches hand-scored items exactly |
+| 5 | Complete-case analysis | Under 2% missing for every covariate |
+| 6 | Refused, not ascertained, don't know (7, 8, 9) set to missing | NHIS convention |
+
+# Setup
+
+```{r packages}
+library(survey)      # survey-weighted estimates and models
+library(dplyr)       # data cleaning
+library(tidyr)       # reshaping tables (wide format)
+library(ggplot2)     # figures
+library(knitr)       # tables
+library(kableExtra)  # booktabs-style table formatting
+
+# If a subgroup has only one PSU in a stratum, center it at the overall mean
+# (conservative; the usual choice for NHIS).
+options(survey.lonely.psu = "adjust")
+```
+
+## Helper functions
+
+These small functions are used by every table and figure.
+
+```{r helpers}
+#' Recode an NHIS yes/no item.
+#'
+#' NHIS codes 1 = Yes and 2 = No; 7, 8, 9 mean refused, not ascertained,
+#' or don't know.
+#' @param x numeric NHIS item
+#' @return factor with levels "No", "Yes"; anything else becomes NA
+yes_no <- function(x) {
+  factor(case_when(x == 1 ~ "Yes", x == 2 ~ "No"), levels = c("No", "Yes"))
+}
+
+#' Format a proportion and its CI as a JAMA-style percentage.
+#'
+#' @param p,lo,hi proportions between 0 and 1
+#' @return text such as "26.5 (24.7-28.5)"
+fmt_pct <- function(p, lo, hi) {
+  sprintf("%.1f (%.1f-%.1f)", 100 * p, 100 * lo, 100 * hi)
+}
+
+#' Format an odds ratio and its CI.
+#'
+#' @param or,lo,hi odds ratio and confidence limits
+#' @return text such as "1.12 (0.95-1.32)"
+fmt_or <- function(or, lo, hi) {
+  sprintf("%.2f (%.2f-%.2f)", or, lo, hi)
+}
+
+#' Format a P value in JAMA style.
+#'
+#' @param p numeric P value
+#' @return "<.001" for very small values, otherwise 2 or 3 decimals, no leading 0
+fmt_p <- function(p) {
+  out <- ifelse(p < 0.001, "<.001",
+                ifelse(p < 0.01, sprintf("%.3f", p), sprintf("%.2f", p)))
+  sub("^0", "", out)
+}
+
+#' Print a data frame as a publication-ready, JAMA-style booktabs table.
+#'
+#' Top, middle, and bottom rules only; no vertical lines; title above;
+#' abbreviations and notes below.
+#' @param df data frame to print (first column = row labels)
+#' @param title table title, eg "Table 1. Characteristics of ..."
+#' @param notes character vector of footnotes, printed in order
+#' @param groups optional named vector for row groups: names are the group
+#'   labels, values are how many rows belong to each group, in order.
+#'   A group named "" gets no header (eg, an "Overall" row).
+#' @param col_names optional column headings (use when headings repeat)
+#' @return a kableExtra table
+jama_table <- function(df, title, notes = NULL, groups = NULL, col_names = NULL) {
+  if (is.null(col_names)) col_names <- names(df)
+  tab <- kbl(df, caption = title, booktabs = TRUE, row.names = FALSE,
+             col.names = col_names,
+             align = c("l", rep("c", ncol(df) - 1)))
+  if (knitr::is_latex_output()) {
+    tab <- kable_styling(tab, latex_options = "hold_position", font_size = 8)
+  } else {
+    tab <- kable_classic(tab, full_width = FALSE, position = "left",
+                         html_font = "Arial", font_size = 13)
+  }
+  if (!is.null(groups)) {
+    end <- cumsum(groups)
+    start <- end - groups + 1
+    for (i in seq_along(groups)) {
+      if (names(groups)[i] != "") {
+        tab <- pack_rows(tab, names(groups)[i], start[i], end[i], bold = TRUE)
+      }
+    }
+  }
+  if (!is.null(notes)) {
+    tab <- footnote(tab, general = notes, general_title = "",
+                    footnote_as_chunk = FALSE)
+  }
+  tab
+}
+
+#' A clean, JAMA-style ggplot theme.
+#'
+#' White background, light vertical gridlines only, sans-serif text,
+#' legend on top, plain facet labels.
+theme_jama <- function() {
+  theme_classic(base_size = 10, base_family = "sans") +
+    theme(legend.position = "top",
+          legend.title = element_blank(),
+          panel.grid.major.x = element_line(color = "grey90"),
+          strip.background = element_blank(),
+          strip.text = element_text(face = "bold", hjust = 0),
+          strip.placement = "outside",
+          axis.title.y = element_blank())
+}
+
+#' Keep only respondents with complete data on the listed variables.
+#'
+#' Using the same people in unadjusted and adjusted models means any change
+#' in the odds ratio comes from adjustment, not from a different sample.
+#' @param design survey design
+#' @param vars variable names that must be non-missing
+#' @return the design restricted to complete cases
+complete_design <- function(design, vars) {
+  design[complete.cases(design$variables[, vars]), ]
+}
+
+YEAR_COLORS  <- c("2024" = "#9E9E9E", "2025" = "#1F3B73")
+MODEL_COLORS <- c("Unadjusted" = "#9E9E9E", "Adjusted" = "#1F3B73")
+```
+
+# Data
+
+## Load
+
+Download the Sample Adult CSV files from the NHIS documentation pages for 2024
+and 2025, unzip them, and put `adult24.csv` and `adult25.csv` in the repo's
+`data/raw/` folder (not committed to git).
+
+```{r load}
+keep_vars <- c(
+  "WTFA_A", "PSTRAT", "PPSU",                  # survey design
+  "DIBEV_A", "PREDIB_A", "DIBGLP_A",           # diabetes, prediabetes, GLP-1
+  "DEPEV_A", "ANXEV_A", "PHQCAT_A", "GADCAT_A",  # mental health
+  "AGEP_A", "SEX_A", "HISPALLP_A", "EDUCP_A",  # demographics
+  "BMICAT_A", "URBRRL23",                      # BMI, urbanicity
+  "HEIGHTTC_A", "WEIGHTLBTC_A",                # height, weight (team's BMI)
+  "COVER_A", "COVER65_A", "POVRATTC_A",        # insurance, income
+  "DIBINS_A", "DIBPILL_A"                      # insulin, diabetes pills
+)
+
+#' Read one year of the NHIS Sample Adult file.
+#'
+#' Keeps only the variables we need. Variables not asked that year
+#' (PHQ-8 and GAD-7 in 2024) are added as NA so the two years stack cleanly.
+#' @param file path to the CSV file
+#' @param year survey year
+#' @return data frame with the kept variables plus `year`
+read_nhis <- function(file, year) {
+  d <- read.csv(file)
+  for (v in setdiff(keep_vars, names(d))) d[[v]] <- NA
+  d <- d[, keep_vars]
+  d$year <- year
+  d
+}
+
+# Folder that holds adult24.csv and adult25.csv, relative to this Rmd
+# (analysis/ -> ../data/raw). Change if you keep the files elsewhere.
+data_dir <- file.path("..", "data", "raw")
+
+nhis <- bind_rows(
+  read_nhis(file.path(data_dir, "adult24.csv"), 2024),
+  read_nhis(file.path(data_dir, "adult25.csv"), 2025)
+)
+
+table(nhis$year)   # expect 32,629 (2024) and 24,215 (2025)
+```
+
+## Recode
+
+```{r recode}
+nhis <- nhis %>%
+  mutate(
+    # Populations
+    diabetes    = DIBEV_A == 1,
+    prediabetes = PREDIB_A == 1 & DIBEV_A == 2,
+
+    # Outcome: GLP-1 use (1 = yes, 0 = no, NA = not asked or no answer)
+    glp1 = case_when(DIBGLP_A == 1 ~ 1, DIBGLP_A == 2 ~ 0),
+
+    # Mental health
+    dep_ever = yes_no(DEPEV_A),
+    anx_ever = yes_no(ANXEV_A),
+    # NCHS categories: 3 = moderate (10-14), 4 = severe (15+), 8 = missing
+    phq_pos = factor(case_when(PHQCAT_A %in% 3:4 ~ "Yes", PHQCAT_A %in% 1:2 ~ "No"),
+                     levels = c("No", "Yes")),
+    gad_pos = factor(case_when(GADCAT_A %in% 3:4 ~ "Yes", GADCAT_A %in% 1:2 ~ "No"),
+                     levels = c("No", "Yes")),
+
+    # Demographics
+    age = ifelse(AGEP_A <= 85, AGEP_A, NA),   # 85 = 85+; 97-99 = missing
+    age3 = cut(age, breaks = c(17, 49, 64, Inf), labels = c("18-49", "50-64", "≥65")),
+    sex = factor(case_when(SEX_A == 1 ~ "Male", SEX_A == 2 ~ "Female"),
+                 levels = c("Male", "Female")),
+    race = factor(case_when(
+      HISPALLP_A == 2 ~ "Non-Hispanic White",
+      HISPALLP_A == 1 ~ "Hispanic",
+      HISPALLP_A == 3 ~ "Non-Hispanic Black",
+      HISPALLP_A == 4 ~ "Non-Hispanic Asian",
+      HISPALLP_A %in% 5:7 ~ "Non-Hispanic other or multiple"),
+      levels = c("Non-Hispanic White", "Hispanic", "Non-Hispanic Black",
+                 "Non-Hispanic Asian", "Non-Hispanic other or multiple")),
+    educ = factor(case_when(
+      EDUCP_A %in% 0:4  ~ "High school or less",
+      EDUCP_A %in% 5:7  ~ "Some college",
+      EDUCP_A %in% 8:11 ~ "Bachelor's degree or higher"),
+      levels = c("High school or less", "Some college", "Bachelor's degree or higher")),
+
+    # Clinical and context
+    bmi3 = factor(case_when(
+      BMICAT_A %in% 1:2 ~ "Underweight or healthy",
+      BMICAT_A == 3 ~ "Overweight",
+      BMICAT_A == 4 ~ "Obesity"),
+      levels = c("Underweight or healthy", "Overweight", "Obesity")),
+    urban = factor(ifelse(URBRRL23 == 4, "Nonmetropolitan", "Metropolitan"),
+                   levels = c("Metropolitan", "Nonmetropolitan")),
+
+    # Insurance: COVER_A for ages <65, COVER65_A for ages ≥65
+    insurance = factor(case_when(
+      COVER_A == 1 | COVER65_A == 1         ~ "Private",
+      COVER_A == 2 | COVER65_A %in% 2:4     ~ "Public",
+      COVER_A == 3 | COVER65_A == 5         ~ "Other",
+      COVER_A == 4 | COVER65_A == 6         ~ "Uninsured"),
+      levels = c("Private", "Public", "Other", "Uninsured")),
+    income = cut(POVRATTC_A, breaks = c(-Inf, 1, 2, 4, Inf), right = FALSE,
+                 labels = c("<100%", "100%-199%", "200%-399%", "≥400%")),
+    insulin = yes_no(DIBINS_A),
+    dm_pills = yes_no(DIBPILL_A),
+
+    year_f = factor(year),
+    wt_pooled = WTFA_A / 2,     # pooled weight (2 years)
+
+    # ---- Team's original 2024 coding (used only in the reproduction section) ----
+    age4 = cut(age, breaks = c(17, 29, 49, 64, Inf),
+               labels = c("18-29", "30-49", "50-64", "≥65")),
+    race6 = factor(case_when(
+      HISPALLP_A == 2 ~ "Non-Hispanic White",
+      HISPALLP_A == 1 ~ "Hispanic",
+      HISPALLP_A == 3 ~ "Non-Hispanic Black",
+      HISPALLP_A == 4 ~ "Non-Hispanic Asian",
+      HISPALLP_A %in% 5:6 ~ "Non-Hispanic AIAN",
+      HISPALLP_A == 7 ~ "Other single and multiple races"),
+      levels = c("Non-Hispanic White", "Hispanic", "Non-Hispanic Black",
+                 "Non-Hispanic Asian", "Non-Hispanic AIAN",
+                 "Other single and multiple races")),
+    # Team computed BMI from height and weight but kept NHIS's special codes
+    # (height 96-99, weight 996-999) as if they were real values.
+    bmi_team = cut(WEIGHTLBTC_A * 703 / HEIGHTTC_A^2,
+                   breaks = c(-Inf, 18.5, 25, 30, Inf), right = FALSE,
+                   labels = c("Underweight", "Normal weight", "Overweight", "Obese")),
+    bmi_team = relevel(bmi_team, ref = "Normal weight"),
+    # NCHS's own BMI category (correct; handles hidden extreme values)
+    bmi_nchs = factor(case_when(
+      BMICAT_A == 1 ~ "Underweight", BMICAT_A == 2 ~ "Normal weight",
+      BMICAT_A == 3 ~ "Overweight",  BMICAT_A == 4 ~ "Obese"),
+      levels = c("Normal weight", "Underweight", "Overweight", "Obese"))
+  )
+```
+
+## Survey design
+
+Subgroups are analyzed by subsetting the **design**, not the data frame, so
+standard errors reflect the full sample design.
+
+```{r design}
+# Annual weights (for single-year estimates)
+des_annual <- svydesign(ids = ~PPSU, strata = ~PSTRAT, weights = ~WTFA_A,
+                        nest = TRUE, data = nhis)
+# Pooled weights (for 2024-2025 combined)
+des_pooled <- svydesign(ids = ~PPSU, strata = ~PSTRAT, weights = ~wt_pooled,
+                        nest = TRUE, data = nhis)
+
+# Analytic populations: diagnosed diabetes, answered the GLP-1 question
+dm_2024 <- subset(des_annual, year == 2024 & diabetes & !is.na(glp1))
+dm_2025 <- subset(des_annual, year == 2025 & diabetes & !is.na(glp1))
+dm_pool <- subset(des_pooled, diabetes & !is.na(glp1))
+
+# Broader population for a sensitivity analysis: prediabetes or diabetes
+any_pool <- subset(des_pooled, (diabetes | prediabetes) & !is.na(glp1))
+
+designs <- list("2024" = dm_2024, "2025" = dm_2025, "2024-2025" = dm_pool)
+
+# Matching data frames (for unweighted counts)
+dm_df <- filter(nhis, diabetes, !is.na(glp1))
+```
+
+# Data checks
+
+## Sample size
+
+```{r sample-flow}
+flow <- nhis %>%
+  group_by(year) %>%
+  summarise(
+    `All sample adults` = n(),
+    `Diagnosed diabetes` = sum(diabetes),
+    `Answered GLP-1 question` = sum(diabetes & !is.na(glp1)),
+    `GLP-1 users` = sum(diabetes & glp1 %in% 1)
+  )
+flow
+```
+
+## Missing data
+
+```{r missing}
+model_vars <- c("glp1", "dep_ever", "anx_ever", "phq_pos", "gad_pos", "age3",
+                "sex", "race", "educ", "bmi3", "urban", "insurance", "income")
+dm_df %>%
+  group_by(year) %>%
+  summarise(across(all_of(model_vars), ~ round(100 * mean(is.na(.x)), 1))) %>%
+  t()
+```
+
+PHQ-8 and GAD-7 are 100% missing in 2024 by design (not asked that year).
+
+## Check against NCHS published estimates
+
+Our weighted 2024 estimates should match NCHS Data Brief 537 (GLP-1 use among
+adults with diagnosed diabetes, 2024). If they do not, stop and fix the
+recodes before reading anything else.
+
+```{r nchs-check}
+#' Weighted percent using GLP-1s in one subgroup of a design.
+#'
+#' @param design survey design (already restricted to the population)
+#' @param keep logical vector selecting the subgroup rows
+#' @return percent, rounded to 1 decimal
+pct_glp1 <- function(design, keep) {
+  round(100 * coef(svymean(~glp1, design[keep, ])), 1)
+}
+
+v <- dm_2024$variables
+nchs_check <- data.frame(
+  Group = c("Overall", "Men", "Women", "Age 50-64 y", "Age ≥65 y",
+            "Non-Hispanic Asian", "Obesity"),
+  `NCHS published, %` = c(26.5, 25.9, 27.2, 33.3, 20.8, 12.1, 32.4),
+  `This analysis, %` = c(
+    pct_glp1(dm_2024, rep(TRUE, nrow(v))),
+    pct_glp1(dm_2024, v$sex %in% "Male"),
+    pct_glp1(dm_2024, v$sex %in% "Female"),
+    pct_glp1(dm_2024, v$age3 %in% "50-64"),
+    pct_glp1(dm_2024, v$age3 %in% "≥65"),
+    pct_glp1(dm_2024, v$race %in% "Non-Hispanic Asian"),
+    pct_glp1(dm_2024, v$bmi3 %in% "Obesity")),
+  check.names = FALSE
+)
+nchs_check$Difference <- nchs_check$`This analysis, %` - nchs_check$`NCHS published, %`
+
+jama_table(nchs_check,
+           "Check. Weighted 2024 Estimates vs NCHS Data Brief 537",
+           notes = "Abbreviation: NCHS, National Center for Health Statistics.")
+```
+
+# Reproducing the team's 2024 results
+
+The team's 2024 SPSS output was **unweighted** and used slightly different
+groupings. This section reruns it exactly as they did, confirms the numbers
+match, and then shows what changes with two corrections:
+
+1. **BMI.** The team calculated BMI from height and weight but kept NHIS's
+   special codes (height 96-99, weight 996-999) as real numbers. Code 96/996
+   means the value was hidden for privacy, not that it is missing, so NCHS's
+   own BMI variable (BMICAT_A) is the correct one to use.
+2. **Survey design.** NHIS needs weights, strata, and PSUs to describe US
+   adults and to get honest confidence intervals.
+
+```{r team-data}
+# Everyone asked the GLP-1 question in 2024 (prediabetes or diabetes),
+# and the diabetes-only subgroup the team called "filtered"
+team_all <- filter(nhis, year == 2024, !is.na(glp1))
+team_dm  <- filter(team_all, diabetes)
+c(prediabetes_or_diabetes = nrow(team_all), diabetes = nrow(team_dm))
+```
+
+## Table R1: The team's table, rerun their way
+
+```{r table-r1}
+#' Team-style rows for one variable: unweighted counts and simple percentages.
+#'
+#' Matches how the team built their SPSS table: no survey weights, and a
+#' simple (Wald) 95% CI, p ± 1.96 × sqrt(p(1 - p) / n).
+#' @param df data frame (one population)
+#' @param var variable name
+#' @return data frame: level, n, users, text ("15.93 (13.86-18.00)")
+team_rows <- function(df, var) {
+  df %>%
+    filter(!is.na(.data[[var]])) %>%
+    group_by(level = .data[[var]]) %>%
+    summarise(n = n(), users = sum(glp1), .groups = "drop") %>%
+    mutate(p = users / n,
+           se = sqrt(p * (1 - p) / n),
+           text = sprintf("%.2f (%.2f-%.2f)", 100 * p, 100 * (p - 1.96 * se),
+                          100 * (p + 1.96 * se)),
+           level = as.character(level))
+}
+
+team_vars <- c(age4 = "Age, y", sex = "Sex", race6 = "Race and ethnicity",
+               educ = "Education", bmi_team = "BMI (team's calculation)",
+               urban = "Urbanicity", anx_ever = "Ever told anxiety",
+               dep_ever = "Ever told depression")
+
+r1_parts <- lapply(names(team_vars), function(v) {
+  a <- team_rows(team_all, v)
+  b <- team_rows(team_dm, v)
+  data.frame(level = a$level,
+             n_all = format(a$n, big.mark = ","), users_all = a$users, pct_all = a$text,
+             n_dm  = format(b$n[match(a$level, b$level)], big.mark = ","),
+             users_dm = b$users[match(a$level, b$level)],
+             pct_dm = b$text[match(a$level, b$level)])
+})
+table_r1 <- bind_rows(r1_parts)
+
+jama_table(
+  table_r1,
+  "Table R1. The Team's 2024 Table Reproduced (Unweighted, Team Coding)",
+  col_names = c("Characteristic", "No.", "Users", "% (95% CI)",
+                "No.", "Users", "% (95% CI)"),
+  notes = c(
+    "Abbreviations: AIAN, American Indian or Alaska Native; BMI, body mass index.",
+    "Unweighted counts and simple percentages, as in the team's SPSS output. These describe the sample, not US adults.",
+    "Insurance, hopelessness, social support, and counseling rows from the team's table are not reproduced here."),
+  groups = setNames(sapply(r1_parts, nrow), team_vars)
+) %>%
+  add_header_above(c(" " = 1, "Prediabetes or diabetes" = 3, "Diagnosed diabetes" = 3))
+```
+
+## Spot check against the team's document
+
+```{r spot-check}
+#' Unweighted "No. / users" for one group, as text.
+#'
+#' @param df data frame (one population)
+#' @param var variable name
+#' @param lvl level to look up
+#' @return text such as "3,299 / 490"
+count_text <- function(df, var, lvl) {
+  r <- team_rows(df, var)
+  r <- r[r$level == lvl, ]
+  paste(format(r$n, big.mark = ","), "/", r$users)
+}
+
+spot <- data.frame(
+  Population = c(rep("Prediabetes or diabetes", 3), rep("Diagnosed diabetes", 6)),
+  `Group (team's label)` = c("Male", "Obese", "Depression: Yes",
+                             "Age 50-64", "Hispanic", "Obese", "Normal weight",
+                             "Anxiety: Yes", "Depression: Yes"),
+  `Team reported, No. / users` = c("3,299 / 490", "3,940 / 765", "1,845 / 362",
+                                   "1,113 / 371", "566 / 180", "1,996 / 613",
+                                   "578 / 92", "2,915 / 704", "2,767 / 662"),
+  `Compared with our row` = c("Male", "Obese", "Depression: Yes",
+                              "50-64", "Hispanic", "Obese", "Normal weight",
+                              "Anxiety: No", "Depression: No"),
+  `Reproduced, No. / users` = c(
+    count_text(team_all, "sex", "Male"),
+    count_text(team_all, "bmi_team", "Obese"),
+    count_text(team_all, "dep_ever", "Yes"),
+    count_text(team_dm, "age4", "50-64"),
+    count_text(team_dm, "race6", "Hispanic"),
+    count_text(team_dm, "bmi_team", "Obese"),
+    count_text(team_dm, "bmi_team", "Normal weight"),
+    count_text(team_dm, "anx_ever", "No"),
+    count_text(team_dm, "dep_ever", "No")),
+  check.names = FALSE
+)
+spot$Result <- ifelse(spot$`Team reported, No. / users` == spot$`Reproduced, No. / users`,
+                      "Match", "Differs")
+
+jama_table(
+  spot,
+  "Table R2. Spot Check of Reproduced Counts Against the Team's Document",
+  notes = c(
+    "Anxiety and depression in the team's diabetes table match our No rows, so the Yes and No labels were swapped in that table.",
+    "Small BMI differences (1-3 people) likely reflect a few extra cases the team excluded.")
+)
+```
+
+## Table R3: What changes with each correction
+
+Each column changes one thing, so you can see what moves the results.
+Models are among adults with diagnosed diabetes, with the team's covariates:
+age (4 groups), sex, race and ethnicity (6 groups), education, BMI (4 groups),
+and urbanicity.
+
+```{r table-r3}
+#' Fit the team's logistic regression and return all odds ratios.
+#'
+#' @param measure "dep_ever" or "anx_ever"
+#' @param bmi which BMI variable: "bmi_team" or "bmi_nchs"
+#' @param weighted FALSE = plain glm like SPSS; TRUE = survey-weighted svyglm
+#' @return data frame: term, or, lo, hi
+team_model <- function(measure, bmi, weighted = FALSE) {
+  vars <- c("glp1", measure, "age4", "sex", "race6", "educ", bmi, "urban")
+  f <- as.formula(paste("glp1 ~", paste(vars[-1], collapse = " + ")))
+  if (weighted) {
+    fit <- svyglm(f, design = complete_design(dm_2024, vars),
+                  family = quasibinomial())
+    ci <- exp(confint(fit))
+  } else {
+    d <- team_dm[complete.cases(team_dm[, vars]), ]
+    fit <- glm(f, data = d, family = binomial())
+    ci <- exp(confint.default(fit))   # Wald CI, same as SPSS
+  }
+  data.frame(term = names(coef(fit)), or = exp(coef(fit)),
+             lo = ci[, 1], hi = ci[, 2])
+}
+
+#' Pick formatted odds ratios for a few terms from team_model() output.
+#'
+#' @param res output of team_model()
+#' @param terms coefficient names, in display order
+#' @return character vector of "OR (lo-hi)"
+pick <- function(res, terms) {
+  r <- res[match(terms, res$term), ]
+  fmt_or(r$or, r$lo, r$hi)
+}
+
+dep_terms <- function(bmi) c("dep_everYes", "sexFemale", "race6Non-Hispanic Asian",
+                             paste0(bmi, "Obese"))
+
+table_r3 <- data.frame(
+  Term = c("Depression (yes vs no)", "Female (vs male)",
+           "Non-Hispanic Asian (vs White)", "Obese (vs normal weight)",
+           "Anxiety (yes vs no)"),
+  `Team SPSS output` = c("1.23 (1.03-1.46)", "1.21 (1.04-1.42)",
+                         "0.47 (0.29-0.76)", "1.99 (1.55-2.55)",
+                         "1.24 (1.03-1.49)"),
+  `1. Rerun their way` = c(
+    pick(team_model("dep_ever", "bmi_team"), dep_terms("bmi_team")),
+    pick(team_model("anx_ever", "bmi_team"), "anx_everYes")),
+  `2. + NCHS BMI` = c(
+    pick(team_model("dep_ever", "bmi_nchs"), dep_terms("bmi_nchs")),
+    pick(team_model("anx_ever", "bmi_nchs"), "anx_everYes")),
+  `3. + Survey design` = c(
+    pick(team_model("dep_ever", "bmi_nchs", weighted = TRUE), dep_terms("bmi_nchs")),
+    pick(team_model("anx_ever", "bmi_nchs", weighted = TRUE), "anx_everYes")),
+  check.names = FALSE
+)
+
+jama_table(
+  table_r3,
+  "Table R3. Team's 2024 Logistic Regression: Original, Reproduced, and Corrected (Adults With Diagnosed Diabetes)",
+  notes = c(
+    "Abbreviations: BMI, body mass index; NCHS, National Center for Health Statistics; OR, odds ratio.",
+    "Values are OR (95% CI) for GLP-1 use. Team SPSS output is copied from the team's Logistic Regression document (filtered Models 2 and 4).",
+    "Column 1 uses the team's coding without weights. Column 2 replaces the team's BMI with NCHS's BMI category. Column 3 adds survey weights, strata, and PSUs.",
+    "Depression, female, Asian, and obese rows come from the depression model; the anxiety row comes from the anxiety model."),
+  groups = c("Depression model" = 4, "Anxiety model" = 1)
+)
+```
+
+**How to read Table R3.** Compare columns left to right. Column 1 should be
+close to the team's numbers; that confirms the reproduction. Column 2 shows the
+BMI fix barely matters. Column 3 shows the survey design matters most: the
+female odds ratio falls to about 1, and confidence intervals widen.
+
+# Objective 1: Who uses GLP-1s?
+
+Row labels used by every table:
+
+```{r labels}
+char_vars <- c(age3 = "Age, y", sex = "Sex", race = "Race and ethnicity",
+               educ = "Education", bmi3 = "BMI category", urban = "Urbanicity",
+               insurance = "Health insurance", income = "Family income, % of FPL")
+mh_vars <- c(dep_ever = "Ever told depression", anx_ever = "Ever told anxiety",
+             phq_pos = "PHQ-8 score ≥10", gad_pos = "GAD-7 score ≥10")
+all_vars <- c(char_vars, mh_vars)
+```
+
+## Table 1: Characteristics by GLP-1 use
+
+```{r table1}
+#' Weighted distribution of one categorical variable.
+#'
+#' For each level: unweighted count and weighted column percent, among
+#' all adults, GLP-1 users, and nonusers (pooled 2024-2025).
+#' @param var variable name, eg "age3"
+#' @return data frame with one row per level
+describe_var <- function(var) {
+  groups <- list(All = rep(TRUE, nrow(dm_df)),
+                 Users = dm_df$glp1 == 1,
+                 Nonusers = dm_df$glp1 == 0)
+  out <- data.frame(Level = levels(dm_df[[var]]))
+  for (g in names(groups)) {
+    n   <- table(dm_df[[var]][groups[[g]]])
+    pct <- coef(svymean(as.formula(paste0("~", var)),
+                        dm_pool[groups[[g]], ], na.rm = TRUE))
+    out[[g]] <- sprintf("%s (%.1f)", format(as.vector(n), big.mark = ","),
+                        100 * as.vector(pct))
+  }
+  out
+}
+
+t1_parts <- lapply(names(all_vars), describe_var)
+table1 <- bind_rows(t1_parts)
+
+n_all  <- format(nrow(dm_df), big.mark = ",")
+n_user <- format(sum(dm_df$glp1 == 1), big.mark = ",")
+n_non  <- format(sum(dm_df$glp1 == 0), big.mark = ",")
+names(table1) <- c("Characteristic",
+                   paste0("All (n = ", n_all, ")"),
+                   paste0("GLP-1 users (n = ", n_user, ")"),
+                   paste0("Nonusers (n = ", n_non, ")"))
+
+jama_table(
+  table1,
+  "Table 1. Characteristics of US Adults With Diagnosed Diabetes by GLP-1 Use, NHIS 2024-2025",
+  notes = c(
+    "Abbreviations: BMI, body mass index; FPL, federal poverty level; GAD-7, Generalized Anxiety Disorder-7; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; PHQ-8, Patient Health Questionnaire-8.",
+    "Values are unweighted No. (weighted column %). Percentages exclude missing values.",
+    "PHQ-8 and GAD-7 were asked in 2025 only.",
+    "Public insurance includes Medicaid and Medicare (including Medicare Advantage and dual eligibility)."),
+  groups = setNames(sapply(t1_parts, nrow), all_vars)
+)
+```
+
+## Table 2: GLP-1 use by characteristic, 2024 and 2025
+
+```{r table2}
+#' Weighted percent using GLP-1s within each level of one variable.
+#'
+#' Uses Korn-Graubard (beta) 95% CIs, the method NCHS uses. Flags estimates
+#' that are unreliable under simplified NCHS standards: unweighted n < 30,
+#' CI width ≥ 30 points, or CI width > 5 points and > 130% of the estimate.
+#' @param design survey design for one year (diabetes population)
+#' @param var variable name
+#' @return data frame: level, n, proportion, CI limits, unreliable flag
+glp1_by <- function(design, var) {
+  d <- design[!is.na(design$variables[[var]]), ]
+  est <- svyby(~glp1, as.formula(paste0("~", var)), d, svyciprop,
+               vartype = "ci", method = "beta")
+  n <- table(d$variables[[var]][weights(d) > 0])
+  out <- data.frame(var = var, level = as.character(est[[var]]),
+                    n = as.vector(n[as.character(est[[var]])]),
+                    p = est$glp1, lo = est$ci_l, hi = est$ci_u)
+  width <- 100 * (out$hi - out$lo)
+  out$unreliable <- out$n < 30 | width >= 30 |
+                    (width > 5 & width / (100 * out$p) > 1.3)
+  out
+}
+
+#' Overall weighted percent using GLP-1s, in the same format as glp1_by().
+glp1_overall <- function(design) {
+  ci <- svyciprop(~glp1, design, method = "beta")
+  lim <- attr(ci, "ci")
+  data.frame(var = "overall", level = "Overall",
+             n = sum(weights(design) > 0), p = as.numeric(ci),
+             lo = lim[1], hi = lim[2], unreliable = FALSE)
+}
+
+prev <- bind_rows(lapply(c("2024", "2025"), function(y) {
+  vars <- names(all_vars)
+  if (y == "2024") vars <- setdiff(vars, c("phq_pos", "gad_pos"))  # not asked
+  rows <- lapply(vars, function(v) glp1_by(designs[[y]], v))
+  bind_rows(glp1_overall(designs[[y]]), rows) %>% mutate(year = y)
+}))
+prev$text <- paste0(fmt_pct(prev$p, prev$lo, prev$hi),
+                    ifelse(prev$unreliable, "ᵃ", ""))
+
+# One row per level, 2024 and 2025 side by side
+table2 <- prev %>%
+  select(var, level, year, n, text) %>%
+  pivot_wider(names_from = year, values_from = c(n, text)) %>%
+  mutate(across(starts_with("n_"), ~ ifelse(is.na(.x), "", format(.x, big.mark = ","))),
+         across(starts_with("text_"), ~ ifelse(is.na(.x), "NA", .x)))
+# Row groups: "Overall" has no header; every other variable gets its label
+groups2 <- table(factor(table2$var, levels = unique(table2$var)))
+groups2 <- setNames(as.vector(groups2), c("", all_vars[names(groups2)[-1]]))
+
+table2 <- table2[, c("level", "n_2024", "text_2024", "n_2025", "text_2025")]
+names(table2) <- c("Characteristic", "2024 No.", "2024 % (95% CI)",
+                   "2025 No.", "2025 % (95% CI)")
+
+jama_table(
+  table2,
+  "Table 2. Weighted Prevalence of GLP-1 Use Among US Adults With Diagnosed Diabetes, NHIS 2024 and 2025",
+  notes = c(
+    "Abbreviations: BMI, body mass index; FPL, federal poverty level; GAD-7, Generalized Anxiety Disorder-7; GLP-1, glucagon-like peptide-1; NA, not asked; NHIS, National Health Interview Survey; PHQ-8, Patient Health Questionnaire-8.",
+    "No. is the unweighted number of respondents in each group; % is the weighted percent of that group using a GLP-1 injectable. 95% CIs are Korn-Graubard.",
+    "ᵃ Estimate does not meet NCHS reliability standards; interpret with caution."),
+  groups = groups2
+)
+```
+
+## Figure 1: GLP-1 use by group, 2024 vs 2025
+
+```{r figure1, fig.height = 7, fig.cap = "**Figure 1. Weighted Prevalence of GLP-1 Use Among US Adults With Diagnosed Diabetes, 2024 and 2025.** Points are weighted percentages; bars are 95% CIs. Hollow points do not meet NCHS reliability standards."}
+fig1_data <- prev %>%
+  filter(var %in% c("overall", "age3", "sex", "race", "bmi3")) %>%
+  mutate(panel = recode(var, overall = "Overall", age3 = "Age, y", sex = "Sex",
+                        race = "Race and ethnicity", bmi3 = "BMI category"),
+         panel = factor(panel, levels = c("Overall", "Age, y", "Sex",
+                                          "Race and ethnicity", "BMI category")),
+         level = factor(level, levels = rev(unique(level))))
+
+ggplot(fig1_data, aes(x = 100 * p, y = level, color = year, group = year)) +
+  geom_pointrange(aes(xmin = 100 * lo, xmax = 100 * hi, shape = unreliable),
+                  position = position_dodge(width = 0.6)) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 1), guide = "none") +
+  scale_color_manual(values = YEAR_COLORS) +
+  facet_grid(panel ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  labs(x = "Adults using a GLP-1 injectable, weighted % (95% CI)") +
+  theme_jama()
+```
+
+# Objective 2: Is mental health associated with GLP-1 use?
+
+```{r models-setup}
+covariates <- c("age3", "sex", "race", "educ", "bmi3", "urban")
+
+#' Fit a survey-weighted logistic regression of GLP-1 use.
+#'
+#' quasibinomial gives the same estimates as binomial without the harmless
+#' warning that survey weights cause.
+#' @param design survey design
+#' @param terms right-hand-side variable names
+#' @return a fitted svyglm model
+fit_glp1 <- function(design, terms) {
+  f <- as.formula(paste("glp1 ~", paste(terms, collapse = " + ")))
+  svyglm(f, design = design, family = quasibinomial())
+}
+
+#' Odds ratio, 95% CI, and P value for one model term.
+#'
+#' @param fit fitted svyglm model
+#' @param term coefficient name, eg "dep_everYes"
+#' @return one-row data frame: or, lo, hi, p
+get_or <- function(fit, term) {
+  ci <- exp(confint(fit, parm = term))
+  data.frame(or = exp(coef(fit)[[term]]), lo = ci[1], hi = ci[2],
+             p = summary(fit)$coefficients[term, 4])
+}
+```
+
+## Table 3: Odds ratios for GLP-1 use
+
+```{r table3}
+specs <- expand.grid(measure = names(mh_vars), source = names(designs),
+                     stringsAsFactors = FALSE) %>%
+  filter(!(measure %in% c("phq_pos", "gad_pos") & source != "2025"))
+
+or_results <- bind_rows(lapply(seq_len(nrow(specs)), function(i) {
+  m <- specs$measure[i]; s <- specs$source[i]
+  covs <- if (s == "2024-2025") c(covariates, "year_f") else covariates
+  d <- complete_design(designs[[s]], c("glp1", m, covs))
+  term <- paste0(m, "Yes")
+  bind_rows(
+    get_or(fit_glp1(d, m), term) %>% mutate(model = "Unadjusted"),
+    get_or(fit_glp1(d, c(m, covs)), term) %>% mutate(model = "Adjusted")
+  ) %>% mutate(measure = m, source = s, n = sum(weights(d) > 0))
+}))
+
+table3 <- or_results %>%
+  mutate(text = fmt_or(or, lo, hi)) %>%
+  select(source, measure, n, model, text) %>%
+  pivot_wider(names_from = model, values_from = text) %>%
+  mutate(measure = unname(mh_vars[measure]), n = format(n, big.mark = ","))
+groups3 <- table(factor(table3$source, levels = names(designs)))
+groups3 <- setNames(as.vector(groups3), names(groups3))
+
+jama_table(
+  select(table3, measure, n, Unadjusted, Adjusted) %>%
+    setNames(c("Mental health measure", "No.", "Unadjusted OR (95% CI)",
+               "Adjusted OR (95% CI)")),
+  "Table 3. Association of Mental Health Measures With GLP-1 Use Among US Adults With Diagnosed Diabetes, NHIS 2024-2025",
+  notes = c(
+    "Abbreviations: GAD-7, Generalized Anxiety Disorder-7; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; OR, odds ratio; PHQ-8, Patient Health Questionnaire-8.",
+    "Each row is a separate survey-weighted logistic regression with GLP-1 use as the outcome. Reference group for each measure is No.",
+    "Adjusted models include age, sex, race and ethnicity, education, BMI category, and urbanicity; pooled models also include survey year. Unadjusted and adjusted models use the same respondents.",
+    "PHQ-8 and GAD-7 were asked in 2025 only."),
+  groups = groups3
+)
+```
+
+## Figure 2: Unadjusted vs adjusted odds ratios
+
+```{r figure2, fig.height = 5.5, fig.cap = "**Figure 2. Odds Ratios for GLP-1 Use by Mental Health Measure.** Points are odds ratios; bars are 95% CIs; the x-axis is log scale. Values right of the dashed line indicate higher odds of GLP-1 use. Adjusted models include age, sex, race and ethnicity, education, BMI category, and urbanicity."}
+fig2_data <- or_results %>%
+  mutate(measure = factor(mh_vars[measure], levels = rev(mh_vars)),
+         source = factor(source, levels = names(designs)),
+         model = factor(model, levels = c("Unadjusted", "Adjusted")))
+
+ggplot(fig2_data, aes(x = or, y = measure, color = model)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "grey40") +
+  geom_pointrange(aes(xmin = lo, xmax = hi),
+                  position = position_dodge(width = 0.6)) +
+  scale_x_log10(breaks = c(0.5, 0.75, 1, 1.5, 2)) +
+  scale_color_manual(values = MODEL_COLORS) +
+  facet_grid(source ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  labs(x = "Odds ratio for GLP-1 use (95% CI), log scale") +
+  theme_jama()
+```
+
+# Objective 3: Do sociodemographic differences hold up?
+
+Model 1 includes sociodemographic factors and BMI. Model 2 adds lifetime
+depression and anxiety. If the odds ratios barely change between models,
+sociodemographic differences in GLP-1 use are not explained by mental health.
+
+```{r table4}
+d4 <- complete_design(dm_pool, c("glp1", covariates, "year_f", "dep_ever", "anx_ever"))
+model1 <- fit_glp1(d4, c(covariates, "year_f"))
+model2 <- fit_glp1(d4, c(covariates, "year_f", "dep_ever", "anx_ever"))
+
+#' One column of odds ratios, with "1 [Reference]" for reference levels.
+#'
+#' Variables that are not in the model show "Not included".
+#' @param fit fitted svyglm model
+#' @param vars variable names to show, in order
+#' @return character vector, one entry per level of each variable
+or_column <- function(fit, vars) {
+  unlist(lapply(vars, function(v) {
+    lv <- levels(dm_df[[v]])
+    if (!any(startsWith(names(coef(fit)), v))) return(rep("Not included", length(lv)))
+    sapply(lv, function(l) {
+      term <- paste0(v, l)
+      if (l == lv[1]) return("1 [Reference]")
+      r <- get_or(fit, term)
+      fmt_or(r$or, r$lo, r$hi)
+    })
+  }))
+}
+
+t4_vars <- c(covariates, "dep_ever", "anx_ever")
+t4_labels <- c(char_vars[covariates], mh_vars[c("dep_ever", "anx_ever")])
+table4 <- data.frame(
+  Characteristic = unlist(lapply(t4_vars, function(v) levels(dm_df[[v]]))),
+  `Model 1 OR (95% CI)` = or_column(model1, t4_vars),
+  `Model 2 OR (95% CI)` = or_column(model2, t4_vars),
+  check.names = FALSE
+)
+
+jama_table(
+  table4,
+  paste0("Table 4. Sociodemographic Differences in GLP-1 Use Before and After Accounting for Mental Health, NHIS 2024-2025 (n = ",
+         format(sum(weights(d4) > 0), big.mark = ","), ")"),
+  notes = c(
+    "Abbreviations: BMI, body mass index; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; OR, odds ratio.",
+    "Survey-weighted logistic regression among adults with diagnosed diabetes. Model 1 includes all sociodemographic variables, BMI category, and survey year. Model 2 adds lifetime depression and anxiety. Both models use the same respondents."),
+  groups = setNames(sapply(t4_vars, function(v) length(levels(dm_df[[v]]))), t4_labels)
+)
+```
+
+## Figure 3: Model 1 vs Model 2
+
+```{r figure3, fig.height = 6, fig.cap = "**Figure 3. Sociodemographic Odds Ratios for GLP-1 Use Before (Model 1) and After (Model 2) Accounting for Depression and Anxiety.** Points are odds ratios vs each reference group; bars are 95% CIs; log scale. Overlapping points mean mental health does not explain the difference."}
+#' All odds ratios from a model (except intercept and survey year).
+#'
+#' @param fit fitted svyglm model
+#' @param label model name to attach
+#' @return data frame: term, or, lo, hi, model
+all_ors <- function(fit, label) {
+  terms <- setdiff(names(coef(fit)), c("(Intercept)", "year_f2025"))
+  bind_rows(lapply(terms, function(t) get_or(fit, t) %>% mutate(term = t))) %>%
+    mutate(model = label)
+}
+
+fig3_data <- bind_rows(all_ors(model1, "Model 1"), all_ors(model2, "Model 2")) %>%
+  filter(!grepl("^dep_ever|^anx_ever", term))
+# Turn "age350-64" into a readable label: "Age, y: 50-64"
+fig3_data$label <- NA_character_
+for (v in covariates) {
+  hit <- startsWith(fig3_data$term, v)
+  fig3_data$label[hit] <- paste0(char_vars[v], ": ", sub(v, "", fig3_data$term[hit]))
+}
+fig3_data$label <- factor(fig3_data$label, levels = rev(unique(fig3_data$label)))
+
+ggplot(fig3_data, aes(x = or, y = label, color = model)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "grey40") +
+  geom_pointrange(aes(xmin = lo, xmax = hi),
+                  position = position_dodge(width = 0.6)) +
+  scale_x_log10() +
+  scale_color_manual(values = c("Model 1" = "#9E9E9E", "Model 2" = "#1F3B73")) +
+  labs(x = "Odds ratio for GLP-1 use (95% CI), log scale") +
+  theme_jama()
+```
+
+# Objective 4: Sensitivity analyses
+
+All rows use pooled 2024-2025 data and the same covariates as the primary
+adjusted model unless noted.
+
+```{r etable1}
+#' Adjusted estimate for one mental health measure, formatted for a table.
+#'
+#' @param design survey design
+#' @param measure "dep_ever" or "anx_ever"
+#' @param extra extra covariates to add
+#' @param family model family (quasibinomial = OR; quasipoisson = prevalence ratio)
+#' @return text such as "1.12 (0.95-1.32)"
+adj_est <- function(design, measure, extra = NULL, family = quasibinomial()) {
+  terms <- c(measure, covariates, "year_f", extra)
+  d <- complete_design(design, c("glp1", terms))
+  f <- as.formula(paste("glp1 ~", paste(terms, collapse = " + ")))
+  fit <- svyglm(f, design = d, family = family)
+  r <- get_or(fit, paste0(measure, "Yes"))
+  fmt_or(r$or, r$lo, r$hi)
+}
+
+#' Unweighted logistic regression (ignores the survey design).
+#'
+#' Shown only to explain why the team's earlier SPSS results differed.
+unweighted_est <- function(measure) {
+  terms <- c(measure, covariates, "year_f")
+  d <- dm_df[complete.cases(dm_df[, c("glp1", terms)]), ]
+  fit <- glm(as.formula(paste("glp1 ~", paste(terms, collapse = " + "))),
+             data = d, family = binomial())
+  ci <- exp(confint.default(fit, parm = paste0(measure, "Yes")))
+  fmt_or(exp(coef(fit)[[paste0(measure, "Yes")]]), ci[1], ci[2])
+}
+
+#' P value for a measure-by-sex interaction (design-based Wald test).
+interaction_p <- function(measure) {
+  terms <- c(measure, covariates, "year_f", paste0(measure, ":sex"))
+  d <- complete_design(dm_pool, c("glp1", measure, covariates, "year_f"))
+  fit <- fit_glp1(d, terms)
+  fmt_p(regTermTest(fit, as.formula(paste0("~", measure, ":sex")))$p)
+}
+
+women <- dm_pool[dm_pool$variables$sex %in% "Female", ]
+men   <- dm_pool[dm_pool$variables$sex %in% "Male", ]
+covariates_no_sex <- setdiff(covariates, "sex")
+
+#' Adjusted OR within one sex (sex removed from the covariates).
+sex_est <- function(design, measure) {
+  terms <- c(measure, covariates_no_sex, "year_f")
+  d <- complete_design(design, c("glp1", terms))
+  r <- get_or(fit_glp1(d, terms), paste0(measure, "Yes"))
+  fmt_or(r$or, r$lo, r$hi)
+}
+
+etable1 <- data.frame(
+  Analysis = c(
+    "Primary adjusted model, OR",
+    "+ Health insurance and family income, OR",
+    "+ Current insulin and diabetes pills, OR",
+    "Prevalence ratio instead of odds ratio, PR",
+    "Women only, OR",
+    "Men only, OR",
+    "Interaction with sex, P value",
+    "Unweighted model (ignores survey design), OR",
+    "Prediabetes or diabetes population, OR"),
+  `Ever told depression` = c(
+    adj_est(dm_pool, "dep_ever"),
+    adj_est(dm_pool, "dep_ever", c("insurance", "income")),
+    adj_est(dm_pool, "dep_ever", c("insulin", "dm_pills")),
+    adj_est(dm_pool, "dep_ever", family = quasipoisson()),
+    sex_est(women, "dep_ever"),
+    sex_est(men, "dep_ever"),
+    interaction_p("dep_ever"),
+    unweighted_est("dep_ever"),
+    adj_est(any_pool, "dep_ever", "diabetes")),
+  `Ever told anxiety` = c(
+    adj_est(dm_pool, "anx_ever"),
+    adj_est(dm_pool, "anx_ever", c("insurance", "income")),
+    adj_est(dm_pool, "anx_ever", c("insulin", "dm_pills")),
+    adj_est(dm_pool, "anx_ever", family = quasipoisson()),
+    sex_est(women, "anx_ever"),
+    sex_est(men, "anx_ever"),
+    interaction_p("anx_ever"),
+    unweighted_est("anx_ever"),
+    adj_est(any_pool, "anx_ever", "diabetes")),
+  check.names = FALSE
+)
+
+jama_table(
+  etable1,
+  "eTable 1. Sensitivity Analyses for the Association of Depression and Anxiety With GLP-1 Use, NHIS 2024-2025",
+  notes = c(
+    "Abbreviations: GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; OR, odds ratio; PR, prevalence ratio.",
+    "Values are estimate (95% CI) unless noted. All models include age, sex, race and ethnicity, education, BMI category, urbanicity, and survey year, plus the additions listed. Sex-specific models omit sex.",
+    "The prevalence ratio uses survey-weighted Poisson regression; it is easier to interpret than an OR when an outcome is common (about 28% here).",
+    "The prediabetes or diabetes model also adjusts for diabetes vs prediabetes.")
+)
+```
+
+# Key findings
+
+```{r findings, include = FALSE}
+#' Pull one formatted odds ratio from the Table 3 results.
+or_text <- function(m, s, mod) {
+  r <- filter(or_results, measure == m, source == s, model == mod)
+  paste0("OR, ", sprintf("%.2f; 95%% CI, %.2f-%.2f", r$or, r$lo, r$hi))
+}
+#' Pull one formatted percentage from the Table 2 results.
+pct_text <- function(y, v = "overall", l = "Overall") {
+  r <- filter(prev, year == y, var == v, level == l)
+  sprintf("%.1f%% (95%% CI, %.1f%%-%.1f%%)", 100 * r$p, 100 * r$lo, 100 * r$hi)
+}
+```
+
+- GLP-1 use among adults with diagnosed diabetes was `r pct_text("2024")` in
+  2024 and `r pct_text("2025")` in 2025.
+- Adults ever told they had depression had higher unadjusted odds of GLP-1 use
+  in pooled data (`r or_text("dep_ever", "2024-2025", "Unadjusted")`), but the
+  association weakened after adjustment
+  (`r or_text("dep_ever", "2024-2025", "Adjusted")`).
+- For anxiety, the pooled adjusted estimate was
+  `r or_text("anx_ever", "2024-2025", "Adjusted")`.
+- Current symptoms in 2025: PHQ-8 ≥10, `r or_text("phq_pos", "2025", "Adjusted")`;
+  GAD-7 ≥10, `r or_text("gad_pos", "2025", "Adjusted")`.
+- Compare Model 1 and Model 2 in Table 4 and Figure 3 to see whether
+  sociodemographic differences change after accounting for mental health.
+
+**Interpretation.** These are cross-sectional associations. NHIS does not record
+when GLP-1 use or depression began, so the results cannot show whether GLP-1s
+affect mental health or whether mental health affects who gets prescribed
+GLP-1s.
+
+# Limitations
+
+1. Cross-sectional design: no time order between GLP-1 use and mental health.
+2. The GLP-1 question covers any non-insulin injectable for blood sugar or
+   weight, and misses oral semaglutide.
+3. Only adults with prediabetes or diabetes were asked, so results do not
+   cover people using GLP-1s for weight loss alone.
+4. Lifetime "ever told" diagnoses may predate GLP-1 use; PHQ-8 and GAD-7 are
+   screening tools, not diagnoses, and were asked in 2025 only.
+5. BMI, diagnoses, and medication use are self-reported.
+6. Residual confounding by diabetes duration, glycemic control, other
+   medications, and health care use.
+7. Several measures, years, and models were tested; interpret single P values
+   near .05 with caution.
+
+# Reproducibility
+
+```{r session}
+sessionInfo()
+```
