@@ -25,7 +25,7 @@ Among U.S. adults with diagnosed diabetes, **who uses GLP-1 medications**, are *
 | Models | Survey-weighted logistic regression (`survey::svyglm`, quasibinomial); subgroups analyzed as domains of the full design |
 | Pooling | 2024 and 2025 stacked, weights divided by 2 |
 | Sensitivity | Extra covariates (insurance, income, insulin, diabetes pills), prevalence ratios, sex-stratified models and interaction test, unweighted model, prediabetes-or-diabetes population |
-| Validation | Weighted 2024 estimates match NCHS Data Brief 537 exactly; the team's earlier unweighted SPSS results were reproduced, then corrected step by step |
+| Validation | Weighted 2024 estimates match NCHS Data Brief 537 exactly; the team's earlier unweighted SPSS results were reproduced, then corrected step by step ([docs/validation.md](docs/validation.md)) |
 
 ## Key findings
 - GLP-1 use among adults with diabetes rose from **26.5%** (95% CI 24.7-28.5) in 2024 to **29.9%** (27.7-32.1) in 2025.
@@ -37,8 +37,11 @@ Among U.S. adults with diagnosed diabetes, **who uses GLP-1 medications**, are *
 ## Repository layout
 ```
 analysis/glp1_mental_health.Rmd   all data prep, tables and figures (knits to HTML)
+results/tables.md                 every table from the report (Check, R1-R3, Tables 1-4, eTable 1)
+results/glp1_mental_health.html   knitted report (download to view)
 figures/                          Figures 1-3 from the knitted report
 docs/variable_map.md              NHIS variables, years and coding
+docs/validation.md                NCHS check, independent cross-check, reproduction of the team's 2024 results
 data/raw/                         NHIS CSV files (not committed)
 REPORT.md                         write-up
 ```
