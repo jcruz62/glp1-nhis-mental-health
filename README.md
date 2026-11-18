@@ -9,7 +9,7 @@ Student analyst with Dennis R. Trinidad, PhD, MPH, UC San Diego Herbert Wertheim
 
 ## Summary
 
-**Objective.** To identify sociodemographic and clinical factors associated with GLP-1 medication use among U.S. adults with diagnosed diabetes, and to determine whether depression and anxiety are associated with use after adjustment for these factors, including body mass index (BMI).
+**Objective.** To identify sociodemographic and clinical factors associated with GLP-1 medication use among U.S. adults with diagnosed diabetes, to determine whether depression and anxiety are associated with use after adjustment for these factors, including body mass index (BMI), and to assess whether sociodemographic differences in use persist after accounting for mental health.
 
 **Design.** Cross-sectional analysis of the 2024 and 2025 National Health Interview Survey (NHIS) Sample Adult files, using survey weights, strata, and primary sampling units throughout.
 
