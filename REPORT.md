@@ -8,7 +8,7 @@ Status: analysis complete; manuscript in progress
 
 ## Key Points
 
-**Question** Among US adults with diagnosed diabetes, who uses GLP-1 medications, and are depression and anxiety associated with use after accounting for sociodemographic factors and body mass index (BMI)?
+**Question** What sociodemographic and clinical factors are associated with GLP-1 medication use among US adults with diagnosed diabetes, and are depression and anxiety associated with use after adjustment for these factors, including body mass index (BMI)?
 
 **Findings** In this cross-sectional study of 6,397 adults with diabetes, GLP-1 use rose from 26.5% in 2024 to 29.9% in 2025. Lifetime depression was associated with higher crude odds of use, but not after adjustment (odds ratio [OR], 1.12; 95% CI, 0.95-1.31). Sociodemographic differences in use were unchanged after accounting for depression and anxiety.
 
