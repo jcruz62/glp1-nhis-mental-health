@@ -17,7 +17,10 @@ Choices made in the analysis, why, and which are still open for the team.
 | 9 | Refused, not ascertained, don't know (7, 8, 9) set to missing | NHIS convention |
 | 10 | Insurance and income in sensitivity analyses only | Possible over-adjustment (they may sit on the path to access) |
 | 11 | Hopelessness, social support and counseling not modeled | Single items or narrow universes; PHQ-8 and GAD-7 are stronger 2025 measures |
-| 12 | One model per mental health measure (Table 3); depression and anxiety together only in Table 4 Model 2 | Keeps each association interpretable; mutual adjustment shown separately |
+| 12 | One model per mental health measure (Table 3); Models 1-3 in Tables 4-6 add depression, anxiety, or both to the full covariate set | Requested by Dr. Trinidad (Nov 2026); separates each association from their mutual adjustment |
+| 13 | Combined 2024-2025 data are the primary analysis; 2024-only and 2025-only models are reported alongside | Requested by Dr. Trinidad (Nov 2026) |
+| 14 | PHQ-8 and GAD-7 excluded from the descriptive tables (Tables 1-2) | Collected in 2025 only; kept in Table 3 |
+| 15 | Five race and ethnicity groups retained (NH White, Hispanic, NH Black, NH Asian, NH other or multiple) | Dr. Trinidad decided against collapsing to four groups |
 
 ## Shared model specification for the team
 

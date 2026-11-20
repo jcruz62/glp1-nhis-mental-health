@@ -50,7 +50,7 @@ Student analyst with Dennis R. Trinidad, PhD, MPH, UC San Diego Herbert Wertheim
 | Yes | 31.6 (27.8-35.5) | 36.1 (31.6-40.7) |
 | No | 25.1 (22.9-27.3) | 27.8 (25.3-30.4) |
 
-Weighted percentages with Korn-Graubard 95% CIs. Full table with education, urbanicity, insurance, income, anxiety, PHQ-8, and GAD-7: [results/tables.md](results/tables.md).
+Weighted percentages with Korn-Graubard 95% CIs. Full table with education, urbanicity, insurance, income, and anxiety: [results/tables.md](results/tables.md). PHQ-8 and GAD-7 are excluded from the descriptive tables because they were collected in 2025 only.
 
 ![Figure 1](figures/fig1_glp1_use_by_group.png)
 
@@ -77,31 +77,47 @@ Survey-weighted logistic regression; each row is a separate model. Adjusted mode
 
 **Figure 2.** Unadjusted (gray) and adjusted (blue) odds ratios for GLP-1 use. Bars are 95% CIs on a log scale; the dashed line marks no association. After adjustment, every interval includes 1.
 
-### 3. Sociodemographic differences before and after accounting for mental health
+### 3. Adjusted models with depression, anxiety, or both
 
-**Table 3.** Odds ratios for GLP-1 use, pooled 2024-2025, n = 6,214 (report Table 4)
+Three adjusted models, each including age, sex, race and ethnicity, education, BMI category, and urbanicity. **Model 1** adds lifetime depression, **Model 2** adds lifetime anxiety, and **Model 3** adds both. The combined 2024-2025 models also control for survey year. All three models in a table use the same respondents.
 
-| Characteristic (reference) | Model 1 OR (95% CI) | Model 2 OR (95% CI) |
-|:---|:---:|:---:|
-| Age 50-64 y (18-49 y) | 1.23 (0.99-1.52) | 1.22 (0.98-1.51) |
-| Age 65 y or older (18-49 y) | 0.62 (0.50-0.76) | 0.61 (0.50-0.76) |
-| Female (male) | 1.28 (1.11-1.48) | 1.27 (1.10-1.48) |
-| Hispanic (non-Hispanic White) | 1.07 (0.85-1.34) | 1.07 (0.85-1.34) |
-| Non-Hispanic Black (non-Hispanic White) | 0.75 (0.60-0.93) | 0.75 (0.60-0.94) |
-| Non-Hispanic Asian (non-Hispanic White) | 0.38 (0.25-0.56) | 0.38 (0.25-0.57) |
-| Some college (high school or less) | 1.38 (1.16-1.63) | 1.38 (1.16-1.63) |
-| Bachelor's degree or higher (high school or less) | 1.38 (1.15-1.64) | 1.38 (1.15-1.65) |
-| Overweight (underweight or healthy weight) | 1.51 (1.20-1.91) | 1.52 (1.20-1.92) |
-| Obesity (underweight or healthy weight) | 2.39 (1.91-2.98) | 2.37 (1.90-2.96) |
-| Nonmetropolitan (metropolitan) | 1.09 (0.92-1.30) | 1.09 (0.92-1.30) |
-| Ever told depression (no) | Not included | 1.23 (1.02-1.48) |
-| Ever told anxiety (no) | Not included | 0.84 (0.68-1.04) |
+**Table 3.** Adjusted odds ratios for GLP-1 use, combined 2024-2025, n = 6,214 (report Table 4)
 
-Model 1 includes sociodemographic factors, BMI category, and survey year. Model 2 adds depression and anxiety, which are mutually adjusted. Both models use the same respondents.
+| Characteristic (reference) | Model 1 OR (95% CI) | Model 2 OR (95% CI) | Model 3 OR (95% CI) |
+|:---|:---:|:---:|:---:|
+| Ever told depression (no) | 1.12 (0.95-1.31) | Not included | 1.23 (1.02-1.48) |
+| Ever told anxiety (no) | Not included | 0.95 (0.80-1.14) | 0.84 (0.68-1.04) |
+| Age 50-64 y (18-49 y) | 1.23 (0.99-1.52) | 1.23 (0.99-1.52) | 1.22 (0.98-1.51) |
+| Age 65 y or older (18-49 y) | 0.63 (0.51-0.77) | 0.62 (0.50-0.76) | 0.61 (0.50-0.76) |
+| Female (male) | 1.27 (1.09-1.47) | 1.29 (1.11-1.49) | 1.27 (1.10-1.48) |
+| Hispanic (non-Hispanic White) | 1.08 (0.86-1.35) | 1.06 (0.85-1.33) | 1.07 (0.85-1.34) |
+| Non-Hispanic Black (non-Hispanic White) | 0.76 (0.61-0.95) | 0.74 (0.59-0.93) | 0.75 (0.60-0.94) |
+| Non-Hispanic Asian (non-Hispanic White) | 0.38 (0.26-0.57) | 0.37 (0.25-0.56) | 0.38 (0.25-0.57) |
+| Non-Hispanic other or multiple (non-Hispanic White) | 1.06 (0.69-1.61) | 1.05 (0.69-1.61) | 1.05 (0.69-1.60) |
+| Some college (high school or less) | 1.37 (1.16-1.63) | 1.38 (1.16-1.63) | 1.38 (1.16-1.63) |
+| Bachelor's degree or higher (high school or less) | 1.38 (1.16-1.65) | 1.37 (1.15-1.64) | 1.38 (1.15-1.65) |
+| Overweight (underweight or healthy weight) | 1.51 (1.20-1.91) | 1.51 (1.20-1.92) | 1.52 (1.20-1.92) |
+| Obesity (underweight or healthy weight) | 2.37 (1.90-2.95) | 2.39 (1.92-2.98) | 2.37 (1.90-2.96) |
+| Nonmetropolitan (metropolitan) | 1.09 (0.92-1.29) | 1.09 (0.92-1.30) | 1.09 (0.92-1.30) |
 
-![Figure 3](figures/fig3_model1_vs_model2.png)
+In Model 3, depression and anxiety are mutually adjusted. Sociodemographic odds ratios are nearly identical across the three models.
 
-**Figure 3.** Odds ratios from Model 1 (gray) and Model 2 (blue). Estimates are nearly identical in every row, indicating that mental health does not explain sociodemographic differences in GLP-1 use.
+![Figure 3](figures/fig3_models_1_to_3.png)
+
+**Figure 3.** Adjusted odds ratios from Model 1 (depression), Model 2 (anxiety), and Model 3 (both), combined 2024-2025. Estimates for every sociodemographic group overlap across models, indicating that mental health does not explain sociodemographic differences in GLP-1 use.
+
+**Table 4.** Key adjusted odds ratios by survey year (report Tables 5 and 6)
+
+| Characteristic (reference) | 2024 Model 1 | 2024 Model 2 | 2024 Model 3 | 2025 Model 1 | 2025 Model 2 | 2025 Model 3 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Ever told depression (no) | 1.22 (0.99-1.51) | | 1.20 (0.92-1.56) | 0.98 (0.77-1.25) | | 1.21 (0.92-1.58) |
+| Ever told anxiety (no) | | 1.16 (0.92-1.46) | 1.03 (0.77-1.38) | | 0.77 (0.59-1.01) | 0.69 (0.51-0.93) |
+| Female (male) | 1.01 (0.83-1.23) | 1.02 (0.83-1.24) | 1.01 (0.83-1.23) | 1.63 (1.31-2.01) | 1.67 (1.35-2.07) | 1.65 (1.33-2.04) |
+| Non-Hispanic Black (non-Hispanic White) | 1.09 (0.80-1.48) | 1.08 (0.79-1.46) | 1.09 (0.80-1.48) | 0.52 (0.38-0.72) | 0.51 (0.37-0.70) | 0.51 (0.37-0.71) |
+| Non-Hispanic Asian (non-Hispanic White) | 0.54 (0.31-0.95) | 0.54 (0.31-0.94) | 0.54 (0.31-0.95) | 0.27 (0.15-0.48) | 0.25 (0.14-0.45) | 0.25 (0.14-0.46) |
+| Obesity (underweight or healthy weight) | 2.10 (1.55-2.86) | 2.11 (1.56-2.87) | 2.10 (1.55-2.86) | 2.82 (2.04-3.89) | 2.85 (2.06-3.95) | 2.82 (2.04-3.91) |
+
+Values are OR (95% CI); 2024, n = 3,591; 2025, n = 2,623. Each year uses its annual survey weights. Full tables with all covariates: [results/tables.md](results/tables.md). The sex and race differences seen in the combined data come mainly from 2025. In 2025 only, anxiety was associated with lower odds of use when mutually adjusted for depression (Model 3); this was not seen in 2024 or in the combined data.
 
 ### 4. Sensitivity analyses
 
@@ -174,7 +190,7 @@ All main tables were also recomputed independently in Python ([validation/](vali
 | Audit of prior work | Review of the team's 2024 output: unweighted estimates, mislabeled population, swapped depression and anxiety labels, BMI coding issue, CI errors, unflagged small cells | [docs/team_2024_audit.md](docs/team_2024_audit.md) |
 | Reproduction | Rebuilt the team's 2024 SPSS table and models, then corrected them step by step | Tables R1-R3, [results/tables.md](results/tables.md) |
 | 2025 extension | Prevalence table and logistic regression for 2025, alongside 2024 and pooled estimates | Tables 1-2 |
-| Analytic improvements | Survey design throughout; 2025 PHQ-8 and GAD-7; characteristics by GLP-1 use; Model 1 vs Model 2 comparison; prevalence ratios; sensitivity analyses | Tables 3-4, Figures 1-3 |
+| Analytic improvements | Survey design throughout; 2025 PHQ-8 and GAD-7; characteristics by GLP-1 use; adjusted models with depression, anxiety, or both (combined and by year); prevalence ratios; sensitivity analyses | Tables 3-4, Figures 1-3 |
 | Validation | Exact match to published NCHS estimates; independent recomputation of all main tables | [docs/validation.md](docs/validation.md) |
 | Documentation | Variable map, analytic decisions, shared model specification, open questions | [docs/](docs/) |
 | Earlier version | First full analysis (October 30, 2026), retained for the record | [analysis/archive/](analysis/archive/v1_2026-10-30/) |

@@ -104,6 +104,7 @@ Depression, female, Asian, and obese rows come from the depression model; the an
 
 | Characteristic | All (n = 6,397) | GLP-1 users (n = 1,718) | Nonusers (n = 4,679) |
 | --- | --- | --- | --- |
+| GLP-1 use, weighted % (95% CI) | 28.2 (26.8-29.7) | 1,718 (28.2) | 4,679 (71.8) |
 | **Age, y** | | | |
 | 18-49 | 885 (19.1) | 284 (22.2) | 601 (17.9) |
 | 50-64 | 1,861 (34.0) | 653 (43.2) | 1,208 (30.3) |
@@ -144,18 +145,12 @@ Depression, female, Asian, and obese rows come from the depression model; the an
 | **Ever told anxiety** | | | |
 | No | 5,036 (79.9) | 1,288 (77.1) | 3,748 (80.9) |
 | Yes | 1,348 (20.1) | 428 (22.9) | 920 (19.1) |
-| **PHQ-8 score ≥10** | | | |
-| No | 2,353 (90.3) | 667 (89.1) | 1,686 (90.9) |
-| Yes | 275 (9.7) | 87 (10.9) | 188 (9.1) |
-| **GAD-7 score ≥10** | | | |
-| No | 2,416 (91.8) | 687 (91.4) | 1,729 (91.9) |
-| Yes | 206 (8.2) | 65 (8.6) | 141 (8.1) |
 
-Abbreviations: BMI, body mass index; FPL, federal poverty level; GAD-7, Generalized Anxiety Disorder-7; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; PHQ-8, Patient Health Questionnaire-8.
+Abbreviations: BMI, body mass index; FPL, federal poverty level; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey.
 
 Values are unweighted No. (weighted column %). Percentages exclude missing values.
 
-PHQ-8 and GAD-7 were asked in 2025 only.
+First row: overall weighted percentage of adults with diabetes using a GLP-1 (95% Korn-Graubard CI); users and nonusers shown as No. (weighted % of all adults with diabetes).
 
 Public insurance includes Medicaid and Medicare (including Medicare Advantage and dual eligibility).
 
@@ -204,14 +199,8 @@ Public insurance includes Medicaid and Medicare (including Medicare Advantage an
 | **Ever told anxiety** | | | | |
 | No | 2,915 | 25.5 (23.4-27.8) | 2,121 | 29.0 (26.6-31.6) |
 | Yes | 779 | 30.9 (26.9-35.2) | 569 | 33.0 (28.3-37.9) |
-| **PHQ-8 score ≥10** | | | | |
-| No |  | NA | 2,353 | 29.6 (27.3-32.0) |
-| Yes |  | NA | 275 | 34.1 (27.4-41.2) |
-| **GAD-7 score ≥10** | | | | |
-| No |  | NA | 2,416 | 30.0 (27.7-32.3) |
-| Yes |  | NA | 206 | 31.6 (23.9-40.1) |
 
-Abbreviations: BMI, body mass index; FPL, federal poverty level; GAD-7, Generalized Anxiety Disorder-7; GLP-1, glucagon-like peptide-1; NA, not asked; NHIS, National Health Interview Survey; PHQ-8, Patient Health Questionnaire-8.
+Abbreviations: BMI, body mass index; FPL, federal poverty level; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey.
 
 No. is the unweighted number of respondents in each group; % is the weighted percent of that group using a GLP-1 injectable. 95% CIs are Korn-Graubard.
 
@@ -241,46 +230,128 @@ Adjusted models include age, sex, race and ethnicity, education, BMI category, a
 
 PHQ-8 and GAD-7 were asked in 2025 only.
 
-## Table 4. Sociodemographic Differences in GLP-1 Use Before and After Accounting for Mental Health, NHIS 2024-2025 (n = 6,214)
+## Table 4. Adjusted Odds Ratios for GLP-1 Use With Depression, Anxiety, or Both, NHIS 2024-2025 (n = 6,214)
 
-| Characteristic | Model 1 OR (95% CI) | Model 2 OR (95% CI) |
-| --- | --- | --- |
-| **Age, y** | | |
-| 18-49 | 1 [Reference] | 1 [Reference] |
-| 50-64 | 1.23 (0.99-1.52) | 1.22 (0.98-1.51) |
-| ≥65 | 0.62 (0.50-0.76) | 0.61 (0.50-0.76) |
-| **Sex** | | |
-| Male | 1 [Reference] | 1 [Reference] |
-| Female | 1.28 (1.11-1.48) | 1.27 (1.10-1.48) |
-| **Race and ethnicity** | | |
-| Non-Hispanic White | 1 [Reference] | 1 [Reference] |
-| Hispanic | 1.07 (0.85-1.34) | 1.07 (0.85-1.34) |
-| Non-Hispanic Black | 0.75 (0.60-0.93) | 0.75 (0.60-0.94) |
-| Non-Hispanic Asian | 0.38 (0.25-0.56) | 0.38 (0.25-0.57) |
-| Non-Hispanic other or multiple | 1.06 (0.69-1.61) | 1.05 (0.69-1.60) |
-| **Education** | | |
-| High school or less | 1 [Reference] | 1 [Reference] |
-| Some college | 1.38 (1.16-1.63) | 1.38 (1.16-1.63) |
-| Bachelor’s degree or higher | 1.38 (1.15-1.64) | 1.38 (1.15-1.65) |
-| **BMI category** | | |
-| Underweight or healthy | 1 [Reference] | 1 [Reference] |
-| Overweight | 1.51 (1.20-1.91) | 1.52 (1.20-1.92) |
-| Obesity | 2.39 (1.91-2.98) | 2.37 (1.90-2.96) |
-| **Urbanicity** | | |
-| Metropolitan | 1 [Reference] | 1 [Reference] |
-| Nonmetropolitan | 1.09 (0.92-1.30) | 1.09 (0.92-1.30) |
-| **Ever told depression** | | |
-| No | Not included | 1 [Reference] |
-| Yes | Not included | 1.23 (1.02-1.48) |
-| **Ever told anxiety** | | |
-| No | Not included | 1 [Reference] |
-| Yes | Not included | 0.84 (0.68-1.04) |
+| Characteristic | Model 1 OR (95% CI) | Model 2 OR (95% CI) | Model 3 OR (95% CI) |
+| --- | --- | --- | --- |
+| **Ever told depression** | | | |
+| No | 1 [Reference] | Not included | 1 [Reference] |
+| Yes | 1.12 (0.95-1.31) | Not included | 1.23 (1.02-1.48) |
+| **Ever told anxiety** | | | |
+| No | Not included | 1 [Reference] | 1 [Reference] |
+| Yes | Not included | 0.95 (0.80-1.14) | 0.84 (0.68-1.04) |
+| **Age, y** | | | |
+| 18-49 | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| 50-64 | 1.23 (0.99-1.52) | 1.23 (0.99-1.52) | 1.22 (0.98-1.51) |
+| ≥65 | 0.63 (0.51-0.77) | 0.62 (0.50-0.76) | 0.61 (0.50-0.76) |
+| **Sex** | | | |
+| Male | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Female | 1.27 (1.09-1.47) | 1.29 (1.11-1.49) | 1.27 (1.10-1.48) |
+| **Race and ethnicity** | | | |
+| Non-Hispanic White | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Hispanic | 1.08 (0.86-1.35) | 1.06 (0.85-1.33) | 1.07 (0.85-1.34) |
+| Non-Hispanic Black | 0.76 (0.61-0.95) | 0.74 (0.59-0.93) | 0.75 (0.60-0.94) |
+| Non-Hispanic Asian | 0.38 (0.26-0.57) | 0.37 (0.25-0.56) | 0.38 (0.25-0.57) |
+| Non-Hispanic other or multiple | 1.06 (0.69-1.61) | 1.05 (0.69-1.61) | 1.05 (0.69-1.60) |
+| **Education** | | | |
+| High school or less | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Some college | 1.37 (1.16-1.63) | 1.38 (1.16-1.63) | 1.38 (1.16-1.63) |
+| Bachelor’s degree or higher | 1.38 (1.16-1.65) | 1.37 (1.15-1.64) | 1.38 (1.15-1.65) |
+| **BMI category** | | | |
+| Underweight or healthy | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Overweight | 1.51 (1.20-1.91) | 1.51 (1.20-1.92) | 1.52 (1.20-1.92) |
+| Obesity | 2.37 (1.90-2.95) | 2.39 (1.92-2.98) | 2.37 (1.90-2.96) |
+| **Urbanicity** | | | |
+| Metropolitan | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Nonmetropolitan | 1.09 (0.92-1.29) | 1.09 (0.92-1.30) | 1.09 (0.92-1.30) |
 
 Abbreviations: BMI, body mass index; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; OR, odds ratio.
 
-Survey-weighted logistic regression among adults with diagnosed diabetes. Model 1 includes all sociodemographic variables, BMI category, and survey year. Model 2 adds lifetime depression and anxiety.
+Survey-weighted logistic regression among adults with diagnosed diabetes; outcome is GLP-1 use. All models include age, sex, race and ethnicity, education, BMI category, and urbanicity. Model 1 adds lifetime depression, Model 2 adds lifetime anxiety, and Model 3 adds both. All three models use the same respondents.
 
-Both models use the same respondents.
+Models also control for survey year.
+
+## Table 5. Adjusted Odds Ratios for GLP-1 Use With Depression, Anxiety, or Both, NHIS 2024 (n = 3,591)
+
+| Characteristic | Model 1 OR (95% CI) | Model 2 OR (95% CI) | Model 3 OR (95% CI) |
+| --- | --- | --- | --- |
+| **Ever told depression** | | | |
+| No | 1 [Reference] | Not included | 1 [Reference] |
+| Yes | 1.22 (0.99-1.51) | Not included | 1.20 (0.92-1.56) |
+| **Ever told anxiety** | | | |
+| No | Not included | 1 [Reference] | 1 [Reference] |
+| Yes | Not included | 1.16 (0.92-1.46) | 1.03 (0.77-1.38) |
+| **Age, y** | | | |
+| 18-49 | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| 50-64 | 1.36 (1.00-1.84) | 1.37 (1.01-1.85) | 1.36 (1.00-1.85) |
+| ≥65 | 0.78 (0.58-1.05) | 0.78 (0.58-1.05) | 0.78 (0.58-1.05) |
+| **Sex** | | | |
+| Male | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Female | 1.01 (0.83-1.23) | 1.02 (0.83-1.24) | 1.01 (0.83-1.23) |
+| **Race and ethnicity** | | | |
+| Non-Hispanic White | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Hispanic | 1.48 (1.09-2.00) | 1.47 (1.09-2.00) | 1.48 (1.09-2.00) |
+| Non-Hispanic Black | 1.09 (0.80-1.48) | 1.08 (0.79-1.46) | 1.09 (0.80-1.48) |
+| Non-Hispanic Asian | 0.54 (0.31-0.95) | 0.54 (0.31-0.94) | 0.54 (0.31-0.95) |
+| Non-Hispanic other or multiple | 1.32 (0.79-2.20) | 1.31 (0.78-2.18) | 1.32 (0.79-2.20) |
+| **Education** | | | |
+| High school or less | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Some college | 1.45 (1.15-1.82) | 1.45 (1.15-1.82) | 1.45 (1.15-1.82) |
+| Bachelor’s degree or higher | 1.55 (1.21-1.97) | 1.55 (1.21-1.97) | 1.55 (1.21-1.97) |
+| **BMI category** | | | |
+| Underweight or healthy | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Overweight | 1.37 (1.00-1.89) | 1.37 (1.00-1.89) | 1.37 (1.00-1.89) |
+| Obesity | 2.10 (1.55-2.86) | 2.11 (1.56-2.87) | 2.10 (1.55-2.86) |
+| **Urbanicity** | | | |
+| Metropolitan | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Nonmetropolitan | 1.13 (0.92-1.38) | 1.13 (0.92-1.38) | 1.13 (0.92-1.38) |
+
+Abbreviations: BMI, body mass index; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; OR, odds ratio.
+
+Survey-weighted logistic regression among adults with diagnosed diabetes; outcome is GLP-1 use. All models include age, sex, race and ethnicity, education, BMI category, and urbanicity. Model 1 adds lifetime depression, Model 2 adds lifetime anxiety, and Model 3 adds both. All three models use the same respondents.
+
+2024 data only, with annual survey weights.
+
+## Table 6. Adjusted Odds Ratios for GLP-1 Use With Depression, Anxiety, or Both, NHIS 2025 (n = 2,623)
+
+| Characteristic | Model 1 OR (95% CI) | Model 2 OR (95% CI) | Model 3 OR (95% CI) |
+| --- | --- | --- | --- |
+| **Ever told depression** | | | |
+| No | 1 [Reference] | Not included | 1 [Reference] |
+| Yes | 0.98 (0.77-1.25) | Not included | 1.21 (0.92-1.58) |
+| **Ever told anxiety** | | | |
+| No | Not included | 1 [Reference] | 1 [Reference] |
+| Yes | Not included | 0.77 (0.59-1.01) | 0.69 (0.51-0.93) |
+| **Age, y** | | | |
+| 18-49 | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| 50-64 | 1.16 (0.85-1.56) | 1.14 (0.84-1.54) | 1.13 (0.83-1.53) |
+| ≥65 | 0.50 (0.37-0.68) | 0.48 (0.35-0.66) | 0.48 (0.35-0.66) |
+| **Sex** | | | |
+| Male | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Female | 1.63 (1.31-2.01) | 1.67 (1.35-2.07) | 1.65 (1.33-2.04) |
+| **Race and ethnicity** | | | |
+| Non-Hispanic White | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Hispanic | 0.79 (0.57-1.09) | 0.76 (0.55-1.05) | 0.77 (0.55-1.06) |
+| Non-Hispanic Black | 0.52 (0.38-0.72) | 0.51 (0.37-0.70) | 0.51 (0.37-0.71) |
+| Non-Hispanic Asian | 0.27 (0.15-0.48) | 0.25 (0.14-0.45) | 0.25 (0.14-0.46) |
+| Non-Hispanic other or multiple | 0.83 (0.41-1.68) | 0.82 (0.41-1.67) | 0.82 (0.40-1.64) |
+| **Education** | | | |
+| High school or less | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Some college | 1.33 (1.04-1.70) | 1.33 (1.04-1.70) | 1.33 (1.04-1.70) |
+| Bachelor’s degree or higher | 1.26 (0.97-1.64) | 1.24 (0.96-1.61) | 1.25 (0.96-1.62) |
+| **BMI category** | | | |
+| Underweight or healthy | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Overweight | 1.74 (1.23-2.47) | 1.74 (1.22-2.47) | 1.75 (1.23-2.48) |
+| Obesity | 2.82 (2.04-3.89) | 2.85 (2.06-3.95) | 2.82 (2.04-3.91) |
+| **Urbanicity** | | | |
+| Metropolitan | 1 [Reference] | 1 [Reference] | 1 [Reference] |
+| Nonmetropolitan | 1.04 (0.78-1.37) | 1.03 (0.78-1.37) | 1.03 (0.78-1.37) |
+
+Abbreviations: BMI, body mass index; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; OR, odds ratio.
+
+Survey-weighted logistic regression among adults with diagnosed diabetes; outcome is GLP-1 use. All models include age, sex, race and ethnicity, education, BMI category, and urbanicity. Model 1 adds lifetime depression, Model 2 adds lifetime anxiety, and Model 3 adds both. All three models use the same respondents.
+
+2025 data only, with annual survey weights.
 
 ## eTable 1. Sensitivity Analyses for the Association of Depression and Anxiety With GLP-1 Use, NHIS 2024-2025
 

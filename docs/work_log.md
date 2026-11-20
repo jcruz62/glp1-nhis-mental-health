@@ -26,6 +26,20 @@ Record of the work on this project, including work in progress.
 ## Nov 17, 2026: Repository
 - Added the analysis, figures, all tables, knitted report, variable map, validation notes, audit, decisions and this log.
 
+## Nov 19-20, 2026: Updates after the Nov 13 team meeting
+Requests from Dr. Trinidad (emails of Nov 14 and later):
+- Use the combined 2024 and 2025 data for analyses; keep Table 2 showing 2024 and 2025 separately.
+- Add the overall GLP-1 use percentage to Table 1.
+- Remove PHQ-8 and GAD-7 from Tables 1 and 2 (2025 only).
+- Fit adjusted models with depression alone, anxiety alone, and both (Models 1-3 in Table 4), keeping BMI and controlling for survey year.
+- Keep the five race and ethnicity groups.
+- Repeat the adjusted models for 2024 only and 2025 only.
+
+Done:
+- Table 1 now opens with overall GLP-1 use (28.2%; 95% CI, 26.8-29.7) and no longer includes PHQ-8 or GAD-7; Table 2 also drops them.
+- Table 4 (combined) and new Tables 5 (2024) and 6 (2025) show Models 1-3; Figure 3 compares the three combined models.
+- Knitted on the real data; NCHS check still exact. Tables 5 and 6 were recomputed independently in Python and matched, including sample sizes.
+
 ## In progress
 - Team decisions listed in `docs/analysis_decisions.md`.
 - Code cleanup: name every function argument throughout the Rmd.

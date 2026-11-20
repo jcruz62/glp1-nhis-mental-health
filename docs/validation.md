@@ -14,8 +14,10 @@ Key estimates were recomputed separately in Python from the same NHIS files (wei
 | Table 2 | 2025, female | 33.4% |
 | Table 3 | Pooled depression OR, unadjusted / adjusted | 1.40 / 1.12 |
 | Table 3 | 2025 PHQ-8 ≥10, adjusted OR | 0.92 |
-| Table 4 | Obesity OR, Model 1 / Model 2 | 2.39 / 2.37 |
+| Table 4 | Obesity OR, Model 2 / Model 3 | 2.39 / 2.37 |
 | eTable 1 | Depression prevalence ratio | 1.07 |
+| Table 5 (2024) | Model 3 depression / anxiety OR; n | 1.20 / 1.03; 3,591 |
+| Table 6 (2025) | Model 3 depression / anxiety / female OR; n | 1.21 / 0.69 / 1.65; 2,623 |
 
 ## 3. Reproduction of the team's 2024 SPSS results
 The team's earlier unweighted 2024 table and logistic regression were rebuilt with their coding (Tables R1-R3 in the report).

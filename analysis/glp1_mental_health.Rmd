@@ -8,13 +8,18 @@ output:
     toc: true
     toc_float: true
     number_sections: true
+editor_options: 
+  markdown: 
+    wrap: 72
 ---
 
+```{=html}
 <style>
 /* JAMA-style tables: Arial, left-aligned bold title, no vertical lines */
 body, table, caption { font-family: Arial, Helvetica, sans-serif; }
 caption { text-align: left; font-weight: bold; color: #000; font-size: 14px; }
 </style>
+```
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
@@ -23,36 +28,37 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
 
 # Research goal and objectives
 
-**Goal.** Describe who uses GLP-1 injectable medications among US adults with
-diagnosed diabetes in 2024 and 2025, and examine whether depression and anxiety
-are associated with GLP-1 use after accounting for sociodemographic factors and
-body mass index (BMI).
+**Goal.** Describe who uses GLP-1 injectable medications among US adults
+with diagnosed diabetes in 2024 and 2025, and examine whether depression
+and anxiety are associated with GLP-1 use after accounting for
+sociodemographic factors and body mass index (BMI).
 
 **Objectives**
 
-1. **Who uses GLP-1s?** Estimate the weighted prevalence of GLP-1 use overall and
-   by sociodemographic, clinical, and mental health characteristics in 2024 and
-   2025 (Dr. Trinidad's "Table").
-2. **Is mental health associated with GLP-1 use?** Estimate unadjusted and
-   adjusted odds ratios for GLP-1 use by lifetime depression and anxiety
-   (2024 and 2025) and by current symptoms on the PHQ-8 and GAD-7 (2025 only)
-   (Dr. Trinidad's "Logistic Regression").
-3. **Do sociodemographic differences hold up?** Test whether differences in
-   GLP-1 use by age, sex, race and ethnicity, education, BMI, and urbanicity
-   change after accounting for depression and anxiety (Dr. Trinidad's
-   improvement question).
-4. **Are the findings robust?** Repeat the main models with extra covariates,
-   prevalence ratios, sex-specific models, an unweighted model, and a broader
-   population.
+1.  **Who uses GLP-1s?** Estimate the weighted prevalence of GLP-1 use
+    overall and by sociodemographic, clinical, and mental health
+    characteristics in 2024 and 2025 (Dr. Trinidad's "Table").
+2.  **Is mental health associated with GLP-1 use?** Estimate unadjusted
+    and adjusted odds ratios for GLP-1 use by lifetime depression and
+    anxiety (2024 and 2025) and by current symptoms on the PHQ-8 and
+    GAD-7 (2025 only) (Dr. Trinidad's "Logistic Regression").
+3.  **Do sociodemographic differences hold up?** Test whether
+    differences in GLP-1 use by age, sex, race and ethnicity, education,
+    BMI, and urbanicity change after accounting for depression and
+    anxiety (Dr. Trinidad's improvement question).
+4.  **Are the findings robust?** Repeat the main models with extra
+    covariates, prevalence ratios, sex-specific models, an unweighted
+    model, and a broader population.
 
-**Before the objectives: check the team's earlier work.** Reproduce the team's
-2024 SPSS table and logistic regression exactly as they were run, then show
-step by step what changes with corrected BMI and the survey design.
+**Before the objectives: check the team's earlier work.** Reproduce the
+team's 2024 SPSS table and logistic regression exactly as they were run,
+then show step by step what changes with corrected BMI and the survey
+design.
 
 **Study design at a glance**
 
 | Item | Choice |
-|---|---|
+|------------------------------------|------------------------------------|
 | Data | NHIS 2024 and 2025 Sample Adult public-use files |
 | Design | Cross-sectional; results are associations, not effects |
 | Population | Adults ≥18 y with diagnosed diabetes who answered the GLP-1 question |
@@ -62,10 +68,11 @@ step by step what changes with corrected BMI and the survey design.
 | Analysis | Survey-weighted prevalence (Korn-Graubard CIs) and survey-weighted logistic regression |
 | Reporting | STROBE (cross-sectional) |
 
-**Key analytic decisions** (change these only after discussing with the team)
+**Key analytic decisions** (change these only after discussing with the
+team)
 
-| # | Decision | Reason |
-|---|---|---|
+| \# | Decision | Reason |
+|------------------------|------------------------|------------------------|
 | 1 | Main population = diagnosed diabetes only | Matches the NCHS data brief; everyone has the same reason to be prescribed |
 | 2 | Pooled weights = sample adult weight ÷ 2 | NCHS rule for pooling 2 years; 2024 and 2025 strata codes do not overlap |
 | 3 | Age 18–49 combined; underweight combined with healthy weight; AIAN combined with other or multiple race | Groups too small among adults with diabetes (eg, 36 adults aged 18–29 in 2024) |
@@ -202,9 +209,9 @@ MODEL_COLORS <- c("Unadjusted" = "#9E9E9E", "Adjusted" = "#1F3B73")
 
 ## Load
 
-Download the Sample Adult CSV files from the NHIS documentation pages for 2024
-and 2025, unzip them, and put `adult24.csv` and `adult25.csv` in the repo's
-`data/raw/` folder (not committed to git).
+Download the Sample Adult CSV files from the NHIS documentation pages
+for 2024 and 2025, unzip them, and put `adult24.csv` and `adult25.csv`
+in a `data/` folder next to this file.
 
 ```{r load}
 keep_vars <- c(
@@ -338,8 +345,8 @@ nhis <- nhis %>%
 
 ## Survey design
 
-Subgroups are analyzed by subsetting the **design**, not the data frame, so
-standard errors reflect the full sample design.
+Subgroups are analyzed by subsetting the **design**, not the data frame,
+so standard errors reflect the full sample design.
 
 ```{r design}
 # Annual weights (for single-year estimates)
@@ -390,13 +397,14 @@ dm_df %>%
   t()
 ```
 
-PHQ-8 and GAD-7 are 100% missing in 2024 by design (not asked that year).
+PHQ-8 and GAD-7 are 100% missing in 2024 by design (not asked that
+year).
 
 ## Check against NCHS published estimates
 
-Our weighted 2024 estimates should match NCHS Data Brief 537 (GLP-1 use among
-adults with diagnosed diabetes, 2024). If they do not, stop and fix the
-recodes before reading anything else.
+Our weighted 2024 estimates should match NCHS Data Brief 537 (GLP-1 use
+among adults with diagnosed diabetes, 2024). If they do not, stop and
+fix the recodes before reading anything else.
 
 ```{r nchs-check}
 #' Weighted percent using GLP-1s in one subgroup of a design.
@@ -432,16 +440,18 @@ jama_table(nchs_check,
 
 # Reproducing the team's 2024 results
 
-The team's 2024 SPSS output was **unweighted** and used slightly different
-groupings. This section reruns it exactly as they did, confirms the numbers
-match, and then shows what changes with two corrections:
+The team's 2024 SPSS output was **unweighted** and used slightly
+different groupings. This section reruns it exactly as they did,
+confirms the numbers match, and then shows what changes with two
+corrections:
 
-1. **BMI.** The team calculated BMI from height and weight but kept NHIS's
-   special codes (height 96-99, weight 996-999) as real numbers. Code 96/996
-   means the value was hidden for privacy, not that it is missing, so NCHS's
-   own BMI variable (BMICAT_A) is the correct one to use.
-2. **Survey design.** NHIS needs weights, strata, and PSUs to describe US
-   adults and to get honest confidence intervals.
+1.  **BMI.** The team calculated BMI from height and weight but kept
+    NHIS's special codes (height 96-99, weight 996-999) as real numbers.
+    Code 96/996 means the value was hidden for privacy, not that it is
+    missing, so NCHS's own BMI variable (BMICAT_A) is the correct one to
+    use.
+2.  **Survey design.** NHIS needs weights, strata, and PSUs to describe
+    US adults and to get honest confidence intervals.
 
 ```{r team-data}
 # Everyone asked the GLP-1 question in 2024 (prediabetes or diabetes),
@@ -556,9 +566,9 @@ jama_table(
 ## Table R3: What changes with each correction
 
 Each column changes one thing, so you can see what moves the results.
-Models are among adults with diagnosed diabetes, with the team's covariates:
-age (4 groups), sex, race and ethnicity (6 groups), education, BMI (4 groups),
-and urbanicity.
+Models are among adults with diagnosed diabetes, with the team's
+covariates: age (4 groups), sex, race and ethnicity (6 groups),
+education, BMI (4 groups), and urbanicity.
 
 ```{r table-r3}
 #' Fit the team's logistic regression and return all odds ratios.
@@ -627,10 +637,11 @@ jama_table(
 )
 ```
 
-**How to read Table R3.** Compare columns left to right. Column 1 should be
-close to the team's numbers; that confirms the reproduction. Column 2 shows the
-BMI fix barely matters. Column 3 shows the survey design matters most: the
-female odds ratio falls to about 1, and confidence intervals widen.
+**How to read Table R3.** Compare columns left to right. Column 1 should
+be close to the team's numbers; that confirms the reproduction. Column 2
+shows the BMI fix barely matters. Column 3 shows the survey design
+matters most: the female odds ratio falls to about 1, and confidence
+intervals widen.
 
 # Objective 1: Who uses GLP-1s?
 
@@ -642,7 +653,10 @@ char_vars <- c(age3 = "Age, y", sex = "Sex", race = "Race and ethnicity",
                insurance = "Health insurance", income = "Family income, % of FPL")
 mh_vars <- c(dep_ever = "Ever told depression", anx_ever = "Ever told anxiety",
              phq_pos = "PHQ-8 score ≥10", gad_pos = "GAD-7 score ≥10")
-all_vars <- c(char_vars, mh_vars)
+
+# Tables 1 and 2 use variables measured in both years only, so PHQ-8 and
+# GAD-7 (2025 only) are left out of them. They stay in Table 3.
+all_vars <- c(char_vars, mh_vars[c("dep_ever", "anx_ever")])
 ```
 
 ## Table 1: Characteristics by GLP-1 use
@@ -669,8 +683,24 @@ describe_var <- function(var) {
   out
 }
 
-t1_parts <- lapply(names(all_vars), describe_var)
-table1 <- bind_rows(t1_parts)
+t1_parts <- lapply(X = names(all_vars), FUN = describe_var)
+
+# Overall GLP-1 use row (first row of the table), in the same
+# "No. (weighted %)" format: share of all adults with diabetes who are
+# users and nonusers, plus the overall weighted % with its 95% CI.
+overall_ci <- svyciprop(formula = ~glp1, design = dm_pool, method = "beta")
+overall_p  <- as.numeric(overall_ci)
+overall_lim <- attr(x = overall_ci, which = "ci")
+overall_row <- data.frame(
+  Level = "GLP-1 use, weighted % (95% CI)",
+  All = fmt_pct(p = overall_p, lo = overall_lim[1], hi = overall_lim[2]),
+  Users = sprintf("%s (%.1f)", format(sum(dm_df$glp1 == 1), big.mark = ","),
+                  100 * overall_p),
+  Nonusers = sprintf("%s (%.1f)", format(sum(dm_df$glp1 == 0), big.mark = ","),
+                     100 * (1 - overall_p))
+)
+
+table1 <- bind_rows(overall_row, bind_rows(t1_parts))
 
 n_all  <- format(nrow(dm_df), big.mark = ",")
 n_user <- format(sum(dm_df$glp1 == 1), big.mark = ",")
@@ -684,11 +714,12 @@ jama_table(
   table1,
   "Table 1. Characteristics of US Adults With Diagnosed Diabetes by GLP-1 Use, NHIS 2024-2025",
   notes = c(
-    "Abbreviations: BMI, body mass index; FPL, federal poverty level; GAD-7, Generalized Anxiety Disorder-7; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; PHQ-8, Patient Health Questionnaire-8.",
+    "Abbreviations: BMI, body mass index; FPL, federal poverty level; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey.",
     "Values are unweighted No. (weighted column %). Percentages exclude missing values.",
-    "PHQ-8 and GAD-7 were asked in 2025 only.",
+    "First row: overall weighted percentage of adults with diabetes using a GLP-1 (95% Korn-Graubard CI); users and nonusers shown as No. (weighted % of all adults with diabetes).",
     "Public insurance includes Medicaid and Medicare (including Medicare Advantage and dual eligibility)."),
-  groups = setNames(sapply(t1_parts, nrow), all_vars)
+  groups = c(setNames(object = 1, nm = ""),
+             setNames(object = sapply(X = t1_parts, FUN = nrow), nm = all_vars))
 )
 ```
 
@@ -727,8 +758,7 @@ glp1_overall <- function(design) {
 }
 
 prev <- bind_rows(lapply(c("2024", "2025"), function(y) {
-  vars <- names(all_vars)
-  if (y == "2024") vars <- setdiff(vars, c("phq_pos", "gad_pos"))  # not asked
+  vars <- names(all_vars)   # PHQ-8 and GAD-7 already excluded
   rows <- lapply(vars, function(v) glp1_by(designs[[y]], v))
   bind_rows(glp1_overall(designs[[y]]), rows) %>% mutate(year = y)
 }))
@@ -753,7 +783,7 @@ jama_table(
   table2,
   "Table 2. Weighted Prevalence of GLP-1 Use Among US Adults With Diagnosed Diabetes, NHIS 2024 and 2025",
   notes = c(
-    "Abbreviations: BMI, body mass index; FPL, federal poverty level; GAD-7, Generalized Anxiety Disorder-7; GLP-1, glucagon-like peptide-1; NA, not asked; NHIS, National Health Interview Survey; PHQ-8, Patient Health Questionnaire-8.",
+    "Abbreviations: BMI, body mass index; FPL, federal poverty level; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey.",
     "No. is the unweighted number of respondents in each group; % is the weighted percent of that group using a GLP-1 injectable. 95% CIs are Korn-Graubard.",
     "ᵃ Estimate does not meet NCHS reliability standards; interpret with caution."),
   groups = groups2
@@ -871,15 +901,19 @@ ggplot(fig2_data, aes(x = or, y = measure, color = model)) +
 
 # Objective 3: Do sociodemographic differences hold up?
 
-Model 1 includes sociodemographic factors and BMI. Model 2 adds lifetime
-depression and anxiety. If the odds ratios barely change between models,
-sociodemographic differences in GLP-1 use are not explained by mental health.
+Three adjusted models, each with all sociodemographic factors and BMI:
 
-```{r table4}
-d4 <- complete_design(dm_pool, c("glp1", covariates, "year_f", "dep_ever", "anx_ever"))
-model1 <- fit_glp1(d4, c(covariates, "year_f"))
-model2 <- fit_glp1(d4, c(covariates, "year_f", "dep_ever", "anx_ever"))
+-   **Model 1** adds lifetime depression.
+-   **Model 2** adds lifetime anxiety.
+-   **Model 3** adds both depression and anxiety.
 
+Combined 2024-2025 models also control for survey year. All three models
+use the same respondents. If the sociodemographic odds ratios barely change
+across models, differences in GLP-1 use are not explained by mental health.
+The same three models are then repeated for 2024 only (Table 5) and 2025
+only (Table 6).
+
+```{r models-1-3}
 #' One column of odds ratios, with "1 [Reference]" for reference levels.
 #'
 #' Variables that are not in the model show "Not included".
@@ -887,76 +921,159 @@ model2 <- fit_glp1(d4, c(covariates, "year_f", "dep_ever", "anx_ever"))
 #' @param vars variable names to show, in order
 #' @return character vector, one entry per level of each variable
 or_column <- function(fit, vars) {
-  unlist(lapply(vars, function(v) {
+  unlist(lapply(X = vars, FUN = function(v) {
     lv <- levels(dm_df[[v]])
-    if (!any(startsWith(names(coef(fit)), v))) return(rep("Not included", length(lv)))
-    sapply(lv, function(l) {
+    if (!any(startsWith(x = names(coef(fit)), prefix = v))) {
+      return(rep(x = "Not included", times = length(lv)))
+    }
+    sapply(X = lv, FUN = function(l) {
       term <- paste0(v, l)
       if (l == lv[1]) return("1 [Reference]")
-      r <- get_or(fit, term)
-      fmt_or(r$or, r$lo, r$hi)
+      r <- get_or(fit = fit, term = term)
+      fmt_or(or = r$or, lo = r$lo, hi = r$hi)
     })
   }))
 }
 
-t4_vars <- c(covariates, "dep_ever", "anx_ever")
-t4_labels <- c(char_vars[covariates], mh_vars[c("dep_ever", "anx_ever")])
-table4 <- data.frame(
-  Characteristic = unlist(lapply(t4_vars, function(v) levels(dm_df[[v]]))),
-  `Model 1 OR (95% CI)` = or_column(model1, t4_vars),
-  `Model 2 OR (95% CI)` = or_column(model2, t4_vars),
-  check.names = FALSE
-)
+# Rows shown in Tables 4-6: mental health first, then the covariates
+t4_vars   <- c("dep_ever", "anx_ever", covariates)
+t4_labels <- c(mh_vars[c("dep_ever", "anx_ever")], char_vars[covariates])
 
-jama_table(
-  table4,
-  paste0("Table 4. Sociodemographic Differences in GLP-1 Use Before and After Accounting for Mental Health, NHIS 2024-2025 (n = ",
-         format(sum(weights(d4) > 0), big.mark = ","), ")"),
-  notes = c(
-    "Abbreviations: BMI, body mass index; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; OR, odds ratio.",
-    "Survey-weighted logistic regression among adults with diagnosed diabetes. Model 1 includes all sociodemographic variables, BMI category, and survey year. Model 2 adds lifetime depression and anxiety. Both models use the same respondents."),
-  groups = setNames(sapply(t4_vars, function(v) length(levels(dm_df[[v]]))), t4_labels)
+#' Fit Models 1-3 for one design and build their table.
+#'
+#' Model 1 = covariates + depression; Model 2 = covariates + anxiety;
+#' Model 3 = covariates + depression + anxiety. All three models use the
+#' same respondents (complete data on every variable in Model 3).
+#' @param design survey design (adults with diabetes)
+#' @param adjust_year TRUE to add survey year (combined 2024-2025 data only)
+#' @return list: table (data frame), n (respondents), models (fitted models)
+model_table <- function(design, adjust_year) {
+  base_terms <- covariates
+  if (adjust_year) base_terms <- c(base_terms, "year_f")
+
+  d <- complete_design(design = design,
+                       vars = c("glp1", base_terms, "dep_ever", "anx_ever"))
+
+  models <- list(
+    "Model 1" = fit_glp1(design = d, terms = c(base_terms, "dep_ever")),
+    "Model 2" = fit_glp1(design = d, terms = c(base_terms, "anx_ever")),
+    "Model 3" = fit_glp1(design = d, terms = c(base_terms, "dep_ever", "anx_ever"))
+  )
+
+  tab <- data.frame(
+    Characteristic = unlist(lapply(X = t4_vars, FUN = function(v) levels(dm_df[[v]])))
+  )
+  for (m in names(models)) {
+    tab[[paste(m, "OR (95% CI)")]] <- or_column(fit = models[[m]], vars = t4_vars)
+  }
+
+  list(table = tab, n = sum(weights(d) > 0), models = models)
+}
+
+#' Print a Model 1-3 table in JAMA style.
+#'
+#' @param result output of model_table()
+#' @param title table title (the sample size is added at the end)
+#' @param year_note sentence about survey year adjustment
+print_model_table <- function(result, title, year_note) {
+  jama_table(
+    df = result$table,
+    title = paste0(title, " (n = ", format(result$n, big.mark = ","), ")"),
+    notes = c(
+      "Abbreviations: BMI, body mass index; GLP-1, glucagon-like peptide-1; NHIS, National Health Interview Survey; OR, odds ratio.",
+      paste("Survey-weighted logistic regression among adults with diagnosed diabetes; outcome is GLP-1 use.",
+            "All models include age, sex, race and ethnicity, education, BMI category, and urbanicity.",
+            "Model 1 adds lifetime depression, Model 2 adds lifetime anxiety, and Model 3 adds both.",
+            "All three models use the same respondents."),
+      year_note),
+    groups = setNames(object = sapply(X = t4_vars, FUN = function(v) length(levels(dm_df[[v]]))),
+                      nm = t4_labels)
+  )
+}
+
+res_pool <- model_table(design = dm_pool, adjust_year = TRUE)
+res_2024 <- model_table(design = dm_2024, adjust_year = FALSE)
+res_2025 <- model_table(design = dm_2025, adjust_year = FALSE)
+```
+
+## Table 4: Models 1-3, 2024-2025 combined
+
+```{r table4}
+print_model_table(
+  result = res_pool,
+  title = "Table 4. Adjusted Odds Ratios for GLP-1 Use With Depression, Anxiety, or Both, NHIS 2024-2025",
+  year_note = "Models also control for survey year."
 )
 ```
 
-## Figure 3: Model 1 vs Model 2
+## Table 5: Models 1-3, 2024 only
 
-```{r figure3, fig.height = 6, fig.cap = "**Figure 3. Sociodemographic Odds Ratios for GLP-1 Use Before (Model 1) and After (Model 2) Accounting for Depression and Anxiety.** Points are odds ratios vs each reference group; bars are 95% CIs; log scale. Overlapping points mean mental health does not explain the difference."}
+```{r table5}
+print_model_table(
+  result = res_2024,
+  title = "Table 5. Adjusted Odds Ratios for GLP-1 Use With Depression, Anxiety, or Both, NHIS 2024",
+  year_note = "2024 data only, with annual survey weights."
+)
+```
+
+## Table 6: Models 1-3, 2025 only
+
+```{r table6}
+print_model_table(
+  result = res_2025,
+  title = "Table 6. Adjusted Odds Ratios for GLP-1 Use With Depression, Anxiety, or Both, NHIS 2025",
+  year_note = "2025 data only, with annual survey weights."
+)
+```
+
+## Figure 3: Models 1-3, 2024-2025 combined
+
+```{r figure3, fig.height = 7, fig.cap = "**Figure 3. Adjusted Odds Ratios for GLP-1 Use With Depression (Model 1), Anxiety (Model 2), or Both (Model 3), NHIS 2024-2025.** Points are odds ratios vs each reference group; bars are 95% CIs; log scale. Overlapping points across models mean mental health does not explain the sociodemographic differences."}
 #' All odds ratios from a model (except intercept and survey year).
 #'
 #' @param fit fitted svyglm model
 #' @param label model name to attach
 #' @return data frame: term, or, lo, hi, model
 all_ors <- function(fit, label) {
-  terms <- setdiff(names(coef(fit)), c("(Intercept)", "year_f2025"))
-  bind_rows(lapply(terms, function(t) get_or(fit, t) %>% mutate(term = t))) %>%
-    mutate(model = label)
+  terms <- setdiff(x = names(coef(fit)), y = c("(Intercept)", "year_f2025"))
+  rows <- lapply(X = terms, FUN = function(t) {
+    get_or(fit = fit, term = t) %>% mutate(term = t)
+  })
+  bind_rows(rows) %>% mutate(model = label)
 }
 
-fig3_data <- bind_rows(all_ors(model1, "Model 1"), all_ors(model2, "Model 2")) %>%
-  filter(!grepl("^dep_ever|^anx_ever", term))
-# Turn "age350-64" into a readable label: "Age, y: 50-64"
+fig3_data <- bind_rows(
+  lapply(X = names(res_pool$models), FUN = function(m) {
+    all_ors(fit = res_pool$models[[m]], label = m)
+  })
+)
+
+# Turn coefficient names into readable labels, eg "age350-64" -> "Age, y: 50-64"
 fig3_data$label <- NA_character_
-for (v in covariates) {
-  hit <- startsWith(fig3_data$term, v)
-  fig3_data$label[hit] <- paste0(char_vars[v], ": ", sub(v, "", fig3_data$term[hit]))
+for (v in t4_vars) {
+  hit <- startsWith(x = fig3_data$term, prefix = v)
+  fig3_data$label[hit] <- paste0(t4_labels[[v]], ": ",
+                                 sub(pattern = v, replacement = "", x = fig3_data$term[hit],
+                                     fixed = TRUE))
 }
-fig3_data$label <- factor(fig3_data$label, levels = rev(unique(fig3_data$label)))
+fig3_data$label <- factor(x = fig3_data$label, levels = rev(unique(fig3_data$label)))
 
-ggplot(fig3_data, aes(x = or, y = label, color = model)) +
+ggplot(data = fig3_data, mapping = aes(x = or, y = label, color = model)) +
   geom_vline(xintercept = 1, linetype = "dashed", color = "grey40") +
-  geom_pointrange(aes(xmin = lo, xmax = hi),
-                  position = position_dodge(width = 0.6)) +
+  geom_pointrange(mapping = aes(xmin = lo, xmax = hi),
+                  position = position_dodge(width = 0.7)) +
   scale_x_log10() +
-  scale_color_manual(values = c("Model 1" = "#9E9E9E", "Model 2" = "#1F3B73")) +
+  scale_color_manual(values = c("Model 1" = "#9E9E9E",
+                                "Model 2" = "#6A9FD4",
+                                "Model 3" = "#1F3B73")) +
   labs(x = "Odds ratio for GLP-1 use (95% CI), log scale") +
   theme_jama()
 ```
 
 # Objective 4: Sensitivity analyses
 
-All rows use pooled 2024-2025 data and the same covariates as the primary
-adjusted model unless noted.
+All rows use pooled 2024-2025 data and the same covariates as the
+primary adjusted model unless noted.
 
 ```{r etable1}
 #' Adjusted estimate for one mental health measure, formatted for a table.
@@ -1067,38 +1184,43 @@ pct_text <- function(y, v = "overall", l = "Overall") {
 }
 ```
 
-- GLP-1 use among adults with diagnosed diabetes was `r pct_text("2024")` in
-  2024 and `r pct_text("2025")` in 2025.
-- Adults ever told they had depression had higher unadjusted odds of GLP-1 use
-  in pooled data (`r or_text("dep_ever", "2024-2025", "Unadjusted")`), but the
-  association weakened after adjustment
-  (`r or_text("dep_ever", "2024-2025", "Adjusted")`).
-- For anxiety, the pooled adjusted estimate was
-  `r or_text("anx_ever", "2024-2025", "Adjusted")`.
-- Current symptoms in 2025: PHQ-8 ≥10, `r or_text("phq_pos", "2025", "Adjusted")`;
-  GAD-7 ≥10, `r or_text("gad_pos", "2025", "Adjusted")`.
-- Compare Model 1 and Model 2 in Table 4 and Figure 3 to see whether
-  sociodemographic differences change after accounting for mental health.
+-   GLP-1 use among adults with diagnosed diabetes was
+    `r pct_text("2024")` in 2024 and `r pct_text("2025")` in 2025.
+-   Adults ever told they had depression had higher unadjusted odds of
+    GLP-1 use in pooled data
+    (`r or_text("dep_ever", "2024-2025", "Unadjusted")`), but the
+    association weakened after adjustment
+    (`r or_text("dep_ever", "2024-2025", "Adjusted")`).
+-   For anxiety, the pooled adjusted estimate was
+    `r or_text("anx_ever", "2024-2025", "Adjusted")`.
+-   Current symptoms in 2025: PHQ-8 ≥10,
+    `r or_text("phq_pos", "2025", "Adjusted")`; GAD-7 ≥10,
+    `r or_text("gad_pos", "2025", "Adjusted")`.
+-   Compare Models 1-3 in Tables 4-6 and Figure 3 to see whether
+    sociodemographic differences change after accounting for mental
+    health.
 
-**Interpretation.** These are cross-sectional associations. NHIS does not record
-when GLP-1 use or depression began, so the results cannot show whether GLP-1s
-affect mental health or whether mental health affects who gets prescribed
-GLP-1s.
+**Interpretation.** These are cross-sectional associations. NHIS does
+not record when GLP-1 use or depression began, so the results cannot
+show whether GLP-1s affect mental health or whether mental health
+affects who gets prescribed GLP-1s.
 
 # Limitations
 
-1. Cross-sectional design: no time order between GLP-1 use and mental health.
-2. The GLP-1 question covers any non-insulin injectable for blood sugar or
-   weight, and misses oral semaglutide.
-3. Only adults with prediabetes or diabetes were asked, so results do not
-   cover people using GLP-1s for weight loss alone.
-4. Lifetime "ever told" diagnoses may predate GLP-1 use; PHQ-8 and GAD-7 are
-   screening tools, not diagnoses, and were asked in 2025 only.
-5. BMI, diagnoses, and medication use are self-reported.
-6. Residual confounding by diabetes duration, glycemic control, other
-   medications, and health care use.
-7. Several measures, years, and models were tested; interpret single P values
-   near .05 with caution.
+1.  Cross-sectional design: no time order between GLP-1 use and mental
+    health.
+2.  The GLP-1 question covers any non-insulin injectable for blood sugar
+    or weight, and misses oral semaglutide.
+3.  Only adults with prediabetes or diabetes were asked, so results do
+    not cover people using GLP-1s for weight loss alone.
+4.  Lifetime "ever told" diagnoses may predate GLP-1 use; PHQ-8 and
+    GAD-7 are screening tools, not diagnoses, and were asked in 2025
+    only.
+5.  BMI, diagnoses, and medication use are self-reported.
+6.  Residual confounding by diabetes duration, glycemic control, other
+    medications, and health care use.
+7.  Several measures, years, and models were tested; interpret single P
+    values near .05 with caution.
 
 # Reproducibility
 

@@ -33,7 +33,7 @@ We used the 2024 and 2025 National Health Interview Survey (NHIS) Sample Adult p
 **Covariates.** Age (18-49, 50-64, ≥65 years), sex, race and ethnicity, education, NCHS BMI category (underweight or healthy, overweight, obesity), and urbanicity. Pooled models also adjusted for survey year. Small groups were combined to keep estimates stable. Variable names and coding are in `docs/variable_map.md`.
 
 ### Statistical Analysis
-All estimates used the sample adult weights, strata, and primary sampling units. Subgroups were analyzed as domains of the full design. For pooled analyses, weights were divided by 2. We estimated weighted prevalence of GLP-1 use with Korn-Graubard 95% CIs. Survey-weighted logistic regression estimated unadjusted and adjusted odds of GLP-1 use for each mental health measure, with both models fit in the same respondents. To test whether sociodemographic differences hold up after accounting for mental health, we compared a model with sociodemographic factors and BMI (Model 1) with one that added depression and anxiety (Model 2). Sensitivity analyses added insurance and income, added current insulin and oral diabetes medication use, estimated prevalence ratios with survey-weighted Poisson regression, stratified by sex with a design-based interaction test, fit an unweighted model, and broadened the population to prediabetes or diabetes. Analyses used R with the survey package (`analysis/glp1_mental_health.Rmd`).
+All estimates used the sample adult weights, strata, and primary sampling units. Subgroups were analyzed as domains of the full design. For pooled analyses, weights were divided by 2. We estimated weighted prevalence of GLP-1 use with Korn-Graubard 95% CIs. Survey-weighted logistic regression estimated unadjusted and adjusted odds of GLP-1 use for each mental health measure, with both models fit in the same respondents. To test whether sociodemographic differences hold up after accounting for mental health, we fit three adjusted models that each included sociodemographic factors and BMI: Model 1 added depression, Model 2 added anxiety, and Model 3 added both. These models were fit in the combined 2024-2025 data (controlling for survey year) and separately for 2024 and 2025. Sensitivity analyses added insurance and income, added current insulin and oral diabetes medication use, estimated prevalence ratios with survey-weighted Poisson regression, stratified by sex with a design-based interaction test, fit an unweighted model, and broadened the population to prediabetes or diabetes. Analyses used R with the survey package (`analysis/glp1_mental_health.Rmd`).
 
 ### Validation
 Weighted 2024 estimates reproduced NCHS Data Brief 537 exactly (eg, 26.5% overall; 33.3% at ages 50-64; 12.1% among non-Hispanic Asian adults). The team's earlier unweighted 2024 analysis was reproduced and then corrected step by step. Replacing a BMI calculation that treated NHIS special codes as values changed little. Adding the survey design widened CIs and removed the sex difference in 2024 (OR for female, 1.21 unweighted vs 1.02 weighted). The depression and anxiety labels in the team's diabetes table had been swapped.
@@ -81,29 +81,32 @@ Adjusted for age, sex, race and ethnicity, education, BMI category, and urbanici
 
 ![Figure 2. Unadjusted and adjusted odds ratios for GLP-1 use by mental health measure](figures/fig2_mental_health_odds_ratios.png)
 
-### Sociodemographic Differences Before and After Accounting for Mental Health
+### Adjusted Models With Depression, Anxiety, or Both
 
-**Table 4.** Odds Ratios for GLP-1 Use, Pooled 2024-2025 (n = 6,214)
+**Table 4.** Adjusted Odds Ratios for GLP-1 Use, Combined 2024-2025 (n = 6,214)
 
-| Characteristic (reference) | Model 1 OR (95% CI) | Model 2 OR (95% CI) |
-| --- | --- | --- |
-| Age 50-64 y (18-49 y) | 1.23 (0.99-1.52) | 1.22 (0.98-1.51) |
-| Age ≥65 y (18-49 y) | 0.62 (0.50-0.76) | 0.61 (0.50-0.76) |
-| Female (male) | 1.28 (1.11-1.48) | 1.27 (1.10-1.48) |
-| Hispanic (non-Hispanic White) | 1.07 (0.85-1.34) | 1.07 (0.85-1.34) |
-| Non-Hispanic Black (non-Hispanic White) | 0.75 (0.60-0.93) | 0.75 (0.60-0.94) |
-| Non-Hispanic Asian (non-Hispanic White) | 0.38 (0.25-0.56) | 0.38 (0.25-0.57) |
-| Some college (high school or less) | 1.38 (1.16-1.63) | 1.38 (1.16-1.63) |
-| Bachelor's degree or higher (high school or less) | 1.38 (1.15-1.64) | 1.38 (1.15-1.65) |
-| Overweight (underweight or healthy) | 1.51 (1.20-1.91) | 1.52 (1.20-1.92) |
-| Obesity (underweight or healthy) | 2.39 (1.91-2.98) | 2.37 (1.90-2.96) |
-| Nonmetropolitan (metropolitan) | 1.09 (0.92-1.30) | 1.09 (0.92-1.30) |
-| Ever told depression (no) | Not included | 1.23 (1.02-1.48) |
-| Ever told anxiety (no) | Not included | 0.84 (0.68-1.04) |
+| Characteristic (reference) | Model 1 OR (95% CI) | Model 2 OR (95% CI) | Model 3 OR (95% CI) |
+| --- | --- | --- | --- |
+| Ever told depression (no) | 1.12 (0.95-1.31) | Not included | 1.23 (1.02-1.48) |
+| Ever told anxiety (no) | Not included | 0.95 (0.80-1.14) | 0.84 (0.68-1.04) |
+| Age 50-64 y (18-49 y) | 1.23 (0.99-1.52) | 1.23 (0.99-1.52) | 1.22 (0.98-1.51) |
+| Age ≥65 y (18-49 y) | 0.63 (0.51-0.77) | 0.62 (0.50-0.76) | 0.61 (0.50-0.76) |
+| Female (male) | 1.27 (1.09-1.47) | 1.29 (1.11-1.49) | 1.27 (1.10-1.48) |
+| Hispanic (non-Hispanic White) | 1.08 (0.86-1.35) | 1.06 (0.85-1.33) | 1.07 (0.85-1.34) |
+| Non-Hispanic Black (non-Hispanic White) | 0.76 (0.61-0.95) | 0.74 (0.59-0.93) | 0.75 (0.60-0.94) |
+| Non-Hispanic Asian (non-Hispanic White) | 0.38 (0.26-0.57) | 0.37 (0.25-0.56) | 0.38 (0.25-0.57) |
+| Non-Hispanic other or multiple (non-Hispanic White) | 1.06 (0.69-1.61) | 1.05 (0.69-1.61) | 1.05 (0.69-1.60) |
+| Some college (high school or less) | 1.37 (1.16-1.63) | 1.38 (1.16-1.63) | 1.38 (1.16-1.63) |
+| Bachelor's degree or higher (high school or less) | 1.38 (1.16-1.65) | 1.37 (1.15-1.64) | 1.38 (1.15-1.65) |
+| Overweight (underweight or healthy) | 1.51 (1.20-1.91) | 1.51 (1.20-1.92) | 1.52 (1.20-1.92) |
+| Obesity (underweight or healthy) | 2.37 (1.90-2.95) | 2.39 (1.92-2.98) | 2.37 (1.90-2.96) |
+| Nonmetropolitan (metropolitan) | 1.09 (0.92-1.29) | 1.09 (0.92-1.30) | 1.09 (0.92-1.30) |
 
-Model 1 includes sociodemographic factors, BMI category, and survey year. Model 2 adds depression and anxiety, which are mutually adjusted, so their estimates differ from Table 3.
+All models include sociodemographic factors, BMI category, and survey year. Model 1 adds depression, Model 2 adds anxiety, and Model 3 adds both (mutually adjusted). All three models use the same respondents.
 
-![Figure 3. Odds ratios before (Model 1) and after (Model 2) accounting for depression and anxiety](figures/fig3_model1_vs_model2.png)
+![Figure 3. Adjusted odds ratios for GLP-1 use with depression (Model 1), anxiety (Model 2), or both (Model 3)](figures/fig3_models_1_to_3.png)
+
+**By survey year (Tables 5 and 6 in `results/tables.md`).** In 2024 (n = 3,591), neither depression (Model 1 OR, 1.22; 95% CI, 0.99-1.51) nor anxiety (Model 2 OR, 1.16; 95% CI, 0.92-1.46) was clearly associated with use, and women and men did not differ (OR, 1.01). In 2025 (n = 2,623), depression was not associated with use (Model 1 OR, 0.98; 95% CI, 0.77-1.25); anxiety was associated with lower odds when mutually adjusted for depression (Model 3 OR, 0.69; 95% CI, 0.51-0.93); and use was higher among women (OR, 1.65; 95% CI, 1.33-2.04) and lower among non-Hispanic Black (OR, 0.51) and non-Hispanic Asian (OR, 0.25) adults than non-Hispanic White adults. Obesity was the strongest correlate in both years (OR, 2.10 in 2024; 2.82 in 2025). The 2025 anxiety finding was not seen in 2024 or in the combined data and should be interpreted cautiously.
 
 ### Sensitivity Analyses
 Results were similar when adding current insulin and oral diabetes medication use (depression OR, 1.11; anxiety OR, 0.96), using prevalence ratios (depression PR, 1.07; 95% CI, 0.97-1.19), and stratifying by sex (interaction P = .25 for depression, .26 for anxiety). The depression association became borderline significant when adding insurance and income (OR, 1.21; 95% CI, 1.03-1.42) and in the prediabetes-or-diabetes population (OR, 1.17; 95% CI, 1.01-1.34). The unweighted model gave a narrower CI (OR, 1.17; 95% CI, 1.02-1.33), which explains why earlier unweighted results appeared significant.
