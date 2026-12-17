@@ -1,4 +1,8 @@
-"""Independent cross-check of the main tables (Tables 1-4, eTable 1 prevalence ratio).
+"""Independent cross-check of the main tables (Tables 1-6, eTable 1 prevalence ratio).
+
+Population: adults with prediabetes or diagnosed diabetes who answered the
+GLP-1 question (main population since Dec 2026). Pass --diabetes-only to
+rerun the earlier diabetes-only population.
 
 Recomputes weighted percentages and weighted logistic regression point estimates
 from the raw NHIS files with pandas/numpy, separately from the R code, so the
@@ -7,7 +11,8 @@ R output can be compared. Point estimates only (no design-based CIs).
 Run from the repo root:  python3 validation/cross_check_main_tables.py
 Needs data/raw/adult24.csv and data/raw/adult25.csv.
 """
-import os
+import os, sys
+DIABETES_ONLY = "--diabetes-only" in sys.argv
 DATA_DIR = os.path.join("data", "raw")
 
 import pandas as pd, numpy as np
@@ -34,16 +39,19 @@ n["urban"]=np.where(n.URBRRL23==4,"Nonmetro","Metro")
 n["ins"]=np.select([(n.COVER_A==1)|(n.COVER65_A==1),(n.COVER_A==2)|n.COVER65_A.isin([2,3,4]),(n.COVER_A==3)|(n.COVER65_A==5),(n.COVER_A==4)|(n.COVER65_A==6)],["Private","Public","Other","Uninsured"],None)
 n["inc"]=pd.cut(n.POVRATTC_A,[-np.inf,1,2,4,np.inf],right=False,labels=["<100","100-199","200-399","400+"]).astype(object)
 n["wp"]=n.WTFA_A/2
-dm=n[(n.DIBEV_A==1)&n.glp1.notna()].copy()
+n["dm_status"]=np.select([n.DIBEV_A==1,(n.PREDIB_A==1)&(n.DIBEV_A==2)],["Diabetes","Prediabetes"],None)
+in_pop=(n.DIBEV_A==1) if DIABETES_ONLY else n.dm_status.notna()
+dm=n[in_pop&n.glp1.notna()].copy()
+print("Population:", "diagnosed diabetes only" if DIABETES_ONLY else "prediabetes or diagnosed diabetes")
 print("n by year",dm.year.value_counts().to_dict(),"users",int(dm.glp1.sum()))
 def wpct(s,w):
     m=s.notna(); return (w[m].groupby(s[m]).sum()/w[m].sum()*100).round(1)
 print("\n== TABLE 1 (pooled column %, All / Users / Nonusers)")
-for v in ["age3","sex","race","educ","bmi3","urban","ins","inc","dep","anx","phq","gad"]:
+for v in ["dm_status","age3","sex","race","educ","bmi3","urban","ins","inc","dep","anx","phq","gad"]:
     a=wpct(dm[v],dm.wp); u=wpct(dm[v][dm.glp1==1],dm.wp[dm.glp1==1]); z=wpct(dm[v][dm.glp1==0],dm.wp[dm.glp1==0])
     print(v, {k:(a[k],u.get(k),z.get(k)) for k in a.index})
 print("\n== TABLE 2 (weighted % GLP-1 use by group)")
-for v in ["age3","sex","race","educ","bmi3","urban","ins","inc","dep","anx","phq","gad"]:
+for v in ["dm_status","age3","sex","race","educ","bmi3","urban","ins","inc","dep","anx","phq","gad"]:
     out={}
     for y in (2024,2025):
         s=dm[dm.year==y]; m=s[v].notna()
@@ -65,7 +73,7 @@ def wlogit(df,terms,w="wp",fam="logit"):
         else: mu=np.exp(eta); W=wv*mu; z=eta+(yv-mu)/mu
         b=np.linalg.solve(A.T@(A*W[:,None]),A.T@(W*z))
     return pd.Series(np.exp(b),index=X.columns).round(2)
-cat_order={"age3":["18-49","50-64","65+"],"sex":["Male","Female"],"race":["White","Hispanic","Black","Asian","Other"],"educ":["HS","Some","BA+"],"bmi3":["Healthy","Over","Obese"],"urban":["Metro","Nonmetro"],"dep":["No","Yes"],"anx":["No","Yes"],"phq":["No","Yes"],"gad":["No","Yes"],"year":[2024,2025]}
+cat_order={"age3":["18-49","50-64","65+"],"sex":["Male","Female"],"race":["White","Hispanic","Black","Asian","Other"],"educ":["HS","Some","BA+"],"bmi3":["Healthy","Over","Obese"],"urban":["Metro","Nonmetro"],"dep":["No","Yes"],"anx":["No","Yes"],"phq":["No","Yes"],"gad":["No","Yes"],"year":[2024,2025],"dm_status":["Prediabetes","Diabetes"]}
 refs=set(cat_order)
 for k,v in cat_order.items(): dm[k]=pd.Categorical(dm[k],categories=v)
 cov=["age3","sex","race","educ","bmi3","urban"]
@@ -75,10 +83,13 @@ for src,sub,w,extra in (("2024",dm[dm.year==2024],"WTFA_A",[]),("2025",dm[dm.yea
         if src!="2025" and m in("phq","gad"): continue
         c=sub.dropna(subset=["glp1",m]+cov+extra)
         print(src,m,len(c),wlogit(c,[m],w)[f"{m}_Yes"],wlogit(c,[m]+cov+extra,w)[f"{m}_Yes"])
-print("\n== TABLE 4 pooled Model 1 vs Model 2")
-c=dm.dropna(subset=["glp1"]+cov+["year","dep","anx"])
-m1=wlogit(c,cov+["year"]); m2=wlogit(c,cov+["year","dep","anx"])
-print("n",len(c)); print(pd.DataFrame({"M1":m1,"M2":m2}))
+print("\n== TABLES 4-6 Models 1-4 (4 = pooled, 5 = 2024, 6 = 2025)")
+for src,sub,w,extra in (("Table 4 pooled",dm,"wp",["year"]),("Table 5 2024",dm[dm.year==2024],"WTFA_A",[]),("Table 6 2025",dm[dm.year==2025],"WTFA_A",[])):
+    need=["glp1"]+cov+extra+["dep","anx"]+([] if DIABETES_ONLY else ["dm_status"])
+    c=sub.dropna(subset=need)
+    models={"M1":cov+extra+["dep"],"M2":cov+extra+["anx"],"M3":cov+extra+["dep","anx"]}
+    if not DIABETES_ONLY: models["M4"]=cov+extra+["dep","anx","dm_status"]
+    print(src,"n",len(c)); print(pd.DataFrame({k:wlogit(c,t,w) for k,t in models.items()}))
 print("\n== eTable PR (Poisson) pooled")
 for m in ["dep","anx"]:
     c=dm.dropna(subset=["glp1",m]+cov+["year"])
