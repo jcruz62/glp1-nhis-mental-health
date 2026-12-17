@@ -55,10 +55,9 @@ Done:
 ## Dec 16, 2026: Repository update
 - Brought the repository up to date with the Dec 4 analysis: Rmd, knitted report, tables, figures, README, report and docs.
 - Updated `validation/cross_check_main_tables.py` for the new population and Models 1-4; every value matched.
-- Fixed Table R3 column 3, which the Dec 4 knit had fit in the wider population (see `docs/validation.md`).
+- Fixed Table R3 column 3, which the Dec 4 knit had fit in the wider population (see `docs/validation.md`), and re-knit the report. All other tables were unchanged.
 
 ## In progress
 - Waiting on Dr. Trinidad about a manuscript or abstract.
-- Re-knit the report so the HTML picks up the Table R3 fix.
 - Open team questions in `docs/analysis_decisions.md` (insurance and income in the main model).
 - Code cleanup: name every function argument throughout the Rmd.

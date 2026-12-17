@@ -82,7 +82,7 @@ Small BMI differences (1-3 people) likely reflect a few extra cases the team exc
 
 ## Table R3. Team’s 2024 Logistic Regression: Original, Reproduced, and Corrected (Adults With Diagnosed Diabetes)
 
-| Term | Team SPSS output | Rerun their way | 2. + NCHS BMI | 3. + Survey design |
+| Term | Team SPSS output | Rerun their way | NCHS BMI | Survey design |
 | --- | --- | --- | --- | --- |
 | **Depression model** | | | | |
 | Depression (yes vs no) | 1.23 (1.03-1.46) | 1.22 (1.03-1.45) | 1.23 (1.04-1.47) | 1.23 (0.99-1.53) |
@@ -99,8 +99,6 @@ Values are OR (95% CI) for GLP-1 use. Team SPSS output is copied from the team�
 Column 1 uses the team’s coding without weights. Column 2 replaces the team’s BMI with NCHS’s BMI category. Column 3 adds survey weights, strata, and PSUs.
 
 Depression, female, Asian, and obese rows come from the depression model; the anxiety row comes from the anxiety model.
-
-Column 3 is fit among adults with diagnosed diabetes, like columns 1 and 2. The Dec 4, 2026 knit of the report fit it in the wider prediabetes-or-diabetes population by mistake (1.27, 1.00, 0.62, 2.25 and 1.17); the Rmd is fixed, and the values above are the diabetes-only estimates, rechecked in `validation/reproduce_team_2024.py`.
 
 ## Table 1. Characteristics of US Adults With Prediabetes or Diabetes by GLP-1 Use, NHIS 2024-2025
 
