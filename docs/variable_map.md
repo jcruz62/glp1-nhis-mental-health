@@ -7,8 +7,8 @@ NHIS Sample Adult files, 2024 and 2025. Codes 7, 8, 9 (refused, not ascertained,
 | Survey weight | `WTFA_A` | 2024, 2025 | As is; pooled weight = `WTFA_A / 2` | Sample adult final weight |
 | Strata | `PSTRAT` | 2024, 2025 | As is | Codes do not overlap across years |
 | PSU | `PPSU` | 2024, 2025 | As is | `nest = TRUE` |
-| Diabetes diagnosis | `DIBEV_A` | 2024, 2025 | 1 = yes | Main population |
-| Prediabetes | `PREDIB_A` | 2024, 2025 | 1 = yes and `DIBEV_A` = 2 | Sensitivity population |
+| Diabetes diagnosis | `DIBEV_A` | 2024, 2025 | 1 = yes | Main population (with prediabetes); diabetes-only sensitivity population; Model 4 covariate |
+| Prediabetes | `PREDIB_A` | 2024, 2025 | 1 = yes and `DIBEV_A` = 2 | Main population (with diagnosed diabetes); reference group for diabetes status in Model 4 |
 | GLP-1 use | `DIBGLP_A` | 2024, 2025 | 1 = yes, 2 = no | Any non-insulin injectable to lower blood sugar or lose weight; asked only of adults with prediabetes or diabetes |
 | Ever told depression | `DEPEV_A` | 2024, 2025 | 1 = yes, 2 = no | Lifetime diagnosis |
 | Ever told anxiety | `ANXEV_A` | 2024, 2025 | 1 = yes, 2 = no | Lifetime diagnosis |

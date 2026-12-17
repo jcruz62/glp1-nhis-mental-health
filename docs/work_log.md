@@ -40,7 +40,25 @@ Done:
 - Table 4 (combined) and new Tables 5 (2024) and 6 (2025) show Models 1-3; Figure 3 compares the three combined models.
 - Knitted on the real data; NCHS check still exact. Tables 5 and 6 were recomputed independently in Python and matched, including sample sizes.
 
+## Dec 1-4, 2026: New main population and Model 4
+Requests from Dr. Trinidad (Dec 1 email):
+- Use everyone asked the GLP-1 question (adults with prediabetes or diagnosed diabetes) as the main population.
+- Treat Model 3 (depression and anxiety together, controlling for survey year) as the main model.
+
+Done:
+- Rmd updated: main population is prediabetes or diabetes (n = 12,910); diabetes status added to Tables 1-2 and Figure 1; Model 4 (Model 3 + diabetes status) added to Tables 4-6 and Figure 3; diabetes-only results moved to eTable 1. The NCHS check still uses adults with diagnosed diabetes and still matches exactly.
+- Knitted on the real data (Dec 4); figures exported.
+
+## Dec 11, 2026: Results sent to Dr. Trinidad
+- Emailed Dr. Trinidad (cc Anthony and Yiyi) an Excel file of Tables 1, 2 and 4 and Figure 3 (Models 1-4), and asked about a manuscript or abstract.
+
+## Dec 16, 2026: Repository update
+- Brought the repository up to date with the Dec 4 analysis: Rmd, knitted report, tables, figures, README, report and docs.
+- Updated `validation/cross_check_main_tables.py` for the new population and Models 1-4; every value matched.
+- Fixed Table R3 column 3, which the Dec 4 knit had fit in the wider population (see `docs/validation.md`).
+
 ## In progress
-- Team decisions listed in `docs/analysis_decisions.md`.
+- Waiting on Dr. Trinidad about a manuscript or abstract.
+- Re-knit the report so the HTML picks up the Table R3 fix.
+- Open team questions in `docs/analysis_decisions.md` (insurance and income in the main model).
 - Code cleanup: name every function argument throughout the Rmd.
-- Manuscript draft.
